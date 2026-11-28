@@ -89,3 +89,5 @@ nav{align-items:center}
 @media(prefers-reduced-motion:reduce){.chip,.ib,.al{transition:none}}
 
 .chip.vazio:not(.on){color:var(--mut);border-style:dashed}
+
+.dp{display:block;max-width:150px;max-height:110px;object-fit:cover;border-radius:8px;margin:6px 0;outline:1px solid rgba(128,128,128,.25);outline-offset:-1px}

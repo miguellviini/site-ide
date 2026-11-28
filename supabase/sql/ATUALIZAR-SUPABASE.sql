@@ -395,3 +395,11 @@ notify pgrst, 'reload schema';
 -- IDE · o pedido de senha passa a guardar o nome da pessoa (para o admin conferir com a matrícula). Rode DEPOIS do 20.
 alter table public.pedidos_senha add column if not exists nome text check (nome is null or char_length(nome) between 3 and 120);
 notify pgrst, 'reload schema';
+-- IDE · a equipe (admin e secretaria) pode ADICIONAR e TROCAR documentos de qualquer matrícula (Editar dados > Documentos).
+-- Não mexe em nada que já existe. Rode DEPOIS do 22. Pode rodar mais de uma vez.
+drop policy if exists "docs: equipe envia" on storage.objects;
+create policy "docs: equipe envia" on storage.objects for insert with check (
+  bucket_id = 'documentos' and public.tem_papel(array['admin','secretaria']));
+drop policy if exists "docs: equipe troca" on storage.objects;
+create policy "docs: equipe troca" on storage.objects for update using (
+  bucket_id = 'documentos' and public.tem_papel(array['admin','secretaria']));

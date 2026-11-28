@@ -7,12 +7,18 @@ addEventListener('hashchange',route);route();
 // Matrícula
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=v=>v?v.split('-').reverse().join('/'):'—';
+// Documentos pedidos na matrícula. A chave vai em docs_paths; "cert" é só dos envios antigos.
+const DOCS=[['rg_f','Identidade do atleta: frente','Atleta'],['rg_v','Identidade do atleta: verso','Atleta'],['res','Comprovante de residência','Atleta'],['saude','Atestado de saúde','Atleta'],['esc','Comprovante escolar','Atleta'],['pai_f','Identidade do pai: frente','Pai'],['pai_v','Identidade do pai: verso','Pai'],['mae_f','Identidade da mãe: frente','Mãe'],['mae_v','Identidade da mãe: verso','Mãe']];
+const DOCS_ALL=[['foto','Foto do atleta','Atleta'],...DOCS],DOC_ANTIGO=['cert','Certidão ou RG (envio antigo)'];
+const docNome=k=>({res:'residencia',esc:'escolaridade',foto:'foto'})[k]||k;
+const docRz=(f,k)=>rz(f,k==='foto'?320:1400,k==='foto'?.8:.72);
 const F=[['Dados do atleta',[['nome','Nome completo'],['nasc','Data de nascimento','date'],['rg','RG'],['cpf','CPF'],['cep','CEP'],['sexo','Sexo do atleta','sel',['Masculino','Feminino']],['foto','Foto do atleta (para a carteirinha)','img']]],
 ['Responsável',[['resp','Nome do responsável'],['zap','WhatsApp com DDD','tel'],['email','E-mail','email']]],
 ['Pai',[['pai','Nome do pai'],['paiRg','RG do pai'],['paiCpf','CPF do pai']]],
 ['Mãe',[['mae','Nome da mãe'],['maeRg','RG da mãe'],['maeCpf','CPF da mãe']]],
 ['Informações esportivas',[['pos','Posição'],['clube','Clube anterior (se houver)'],['cat','Categoria desejada','sel',[]]]],
-['Documentos (foto nítida de cada um)',[['dCert','Certidão de nascimento ou RG','img'],['dRes','Comprovante de residência','img'],['dEsc','Comprovante de escolaridade','img']]],
+['Documentos do atleta',DOCS.filter(d=>d[2]==='Atleta').map(d=>['d_'+d[0],d[1],'img'])],
+['Documentos dos pais (só a identidade)',DOCS.filter(d=>d[2]!=='Atleta').map(d=>['d_'+d[0],d[1],'img'])],
 ['Consentimentos',[['c1','Li a <a href="#privacidade" target="_blank">Política de privacidade</a> e autorizo o tratamento dos dados do atleta (LGPD).','chk'],['c2','Autorizo o uso de imagem do atleta (opcional).','chk']]],
 ['Confirmação',[]]];
 const REQ={sexo:'o sexo do atleta',foto:'a foto do atleta',nome:'nome do atleta',nasc:'data de nascimento',rg:'RG',cpf:'CPF',resp:'nome do responsável',zap:'WhatsApp',c1:'o consentimento LGPD'};
@@ -27,12 +33,12 @@ zap:v=>v.replace(/\D/g,'').slice(0,11).replace(/^(\d{2})(\d)/,'($1) $2').replace
 const maskOf=k=>/cpf$/i.test(k)?'cpf':k==='cep'?'cep':k==='zap'?'zap':null;
 const cpfOk=c=>{c=String(c).replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let d=0;for(let i=0;i<t;i++)d+=c[i]*(t+1-i);d=(d*10)%11%10;if(+c[t]!==d)return false}return true};
 const rz=(f,m,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)});
-async function pick(k,el){const f=el.files[0];if(!f)return;const n=$('#n_'+k);try{V[k]=await rz(f,k==='foto'?320:700,k==='foto'?.8:.5);n.textContent='Imagem anexada.'}catch(e){n.textContent='Não foi possível ler essa imagem. Tente outra.'}}
+async function pick(k,el){const f=el.files[0];if(!f)return;const n=$('#n_'+k);try{V[k]=await docRz(f,k.replace(/^d_/,''));n.innerHTML='<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada. Confira se está nítida.'}catch(e){n.textContent='Não foi possível ler essa imagem. Tente outra.'}}
 let _db;async function getDb(){if(_db)return _db;try{const c=window.claude&&await window.claude.use('db');if(c)_db=c}catch(e){}return _db}
 function draw(){if(ME&&!V.email&&F[s][1].some(x=>x[0]==='email'))V.email=ME.email||'';$('#st').innerHTML=F.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');
-let h=`<h3>Etapa ${s+1} de ${F.length}: ${F[s][0]}</h3>`;
+let h=`<h3>Etapa ${s+1} de ${F.length}: ${F[s][0]}</h3>`;if(F[s][1].some(x=>/^d_/.test(x[0])))h+='<p class="note">Fotos nítidas, com o documento inteiro na imagem. Todos são opcionais agora: se não tiver em mãos, envie depois em Minha matrícula.</p>';
 F[s][1].forEach(([k,l,t,o])=>{if(t==='chk')h+=`<label><input type="checkbox" style="width:auto" ${V[k]?'checked':''} onchange="V.${k}=this.checked"> ${l}</label>`;
-else if(t==='img')h+=`<label>${l}<input type="file" accept="image/*" onchange="pick('${k}',this)"></label><p class="note" id="n_${k}">${V[k]?'Imagem anexada.':''}</p>`;
+else if(t==='img')h+=`<label>${l}<input type="file" accept="image/*" onchange="pick('${k}',this)"></label><p class="note" id="n_${k}">${V[k]?'<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada.':''}</p>`;
 else if(t==='sel')h+=`<label>${l}<select onchange="V.${k}=this.value"><option value="">Selecione</option>${(k==='cat'?CATN:o).map(x=>`<option${V[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
 else{const mk=maskOf(k);h+=`<label>${l}<input type="${t||'text'}" ${mk?`inputmode="numeric" autocomplete="off" oninput="this.value=MASK.${mk}(this.value);V.${k}=this.value"`:`oninput="V.${k}=this.value"`} value="${esc(V[k])}"></label>`}});
 if(s===F.length-1)h+=`<p>Atleta: <b>${esc(V.nome)}</b><br>Responsável: <b>${esc(V.resp)}</b></p><p class="note">Confira os dados. Ao enviar, você recebe um protocolo e abre a conversa com o WhatsApp do IDE já com os dados da matrícula.</p>${(sb&&!ME)?`<div class="card"><h3>Crie o seu acesso</h3><p class="note">Seu login será o e-mail <b>${esc(V.email||'(volte e informe o e-mail do responsável)')}</b>. Com ele você acompanha a matrícula depois.</p><label>Senha (8 ou mais caracteres)<input type="password" autocomplete="new-password" oninput="V.senha=this.value"></label><label>Repita a senha<input type="password" autocomplete="new-password" oninput="V.senha2=this.value"></label></div>`:''}`;
@@ -43,7 +49,7 @@ if(V.zap&&!/^\d{10,11}$/.test(V.zap.replace(/\D/g,''))){$('#fm').textContent='Wh
 if(V.cep&&V.cep.replace(/\D/g,'').length!==8){$('#fm').textContent='O CEP precisa ter 8 números.';return false}
 if(V.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(V.email)){$('#fm').textContent='Confira o e-mail.';return false}
 $('#fm').textContent='';return true}
-function waMsg(proto){const g=k=>V[k]||'—';return `*Pré-matrícula IDE* ${proto}\nAtleta: ${g('nome')}\nSexo: ${g('sexo')}\nNascimento: ${fd(V.nasc)}\nRG: ${g('rg')} | CPF: ${g('cpf')} | CEP: ${g('cep')}\nResponsável: ${g('resp')} (${g('zap')}) ${V.email||''}\nPai: ${g('pai')} | RG ${g('paiRg')} | CPF ${g('paiCpf')}\nMãe: ${g('mae')} | RG ${g('maeRg')} | CPF ${g('maeCpf')}\nPosição: ${g('pos')} | Categoria: ${g('cat')} | Clube anterior: ${g('clube')}\nUso de imagem autorizado: ${V.c2?'sim':'não'}\n\nVou enviar em seguida as fotos: atleta, certidão ou RG, comprovante de residência e de escolaridade.`}
+function waMsg(proto){const g=k=>V[k]||'—';return `*Pré-matrícula IDE* ${proto}\nAtleta: ${g('nome')}\nSexo: ${g('sexo')}\nNascimento: ${fd(V.nasc)}\nRG: ${g('rg')} | CPF: ${g('cpf')} | CEP: ${g('cep')}\nResponsável: ${g('resp')} (${g('zap')}) ${V.email||''}\nPai: ${g('pai')} | RG ${g('paiRg')} | CPF ${g('paiCpf')}\nMãe: ${g('mae')} | RG ${g('maeRg')} | CPF ${g('maeCpf')}\nPosição: ${g('pos')} | Categoria: ${g('cat')} | Clube anterior: ${g('clube')}\nUso de imagem autorizado: ${V.c2?'sim':'não'}\n\nVou enviar em seguida as fotos: identidade do atleta (frente e verso), comprovante de residência, atestado de saúde, comprovante escolar e identidade dos pais.`}
 const toBlob=async d=>(await fetch(d)).blob();
 const JAEXISTE='Este e-mail já tem conta. Toque em Entrar, faça o login e envie a matrícula de novo.';
 async function criaConta(){let ok=false,msg='';try{const {data,error}=await sb.functions.invoke('criar-conta',{body:{email:V.email,senha:V.senha}});
@@ -62,8 +68,8 @@ if(sb){try{
 if(!ME){await criaConta();if(!ME)throw new Error('Conta criada. Confirme o e-mail recebido, entre no site e envie a matrícula de novo.')}
 const uid=(await sb.auth.getUser()).data.user.id;
 const up=async(k,nome)=>{if(!V[k])return null;const pa=`${uid}/${proto}-${nome}.jpg`;const {error}=await sb.storage.from('documentos').upload(pa,await toBlob(V[k]),{contentType:'image/jpeg',upsert:true});if(error)throw error;return pa};
-const foto=await up('foto','foto'),cert=await up('dCert','certidao'),res=await up('dRes','residencia'),esc2=await up('dEsc','escolaridade');
-const {error}=await sb.from('matriculas').insert({protocolo:proto,nome:V.nome,nascimento:V.nasc,rg:V.rg,cpf:V.cpf,cep:V.cep||null,responsavel:V.resp,whatsapp:V.zap,email:V.email||null,pai:{nome:V.pai||null,rg:V.paiRg||null,cpf:V.paiCpf||null},mae:{nome:V.mae||null,rg:V.maeRg||null,cpf:V.maeCpf||null},categoria:V.cat||null,sexo:V.sexo||null,posicao:V.pos||null,clube_anterior:V.clube||null,foto_path:foto,docs_paths:{cert,res,esc:esc2},consentimento:!!V.c1,uso_imagem:!!V.c2});
+const foto=await up('foto','foto'),dp={};for(const [k] of DOCS){const p=await up('d_'+k,docNome(k));if(p)dp[k]=p}
+const {error}=await sb.from('matriculas').insert({protocolo:proto,nome:V.nome,nascimento:V.nasc,rg:V.rg,cpf:V.cpf,cep:V.cep||null,responsavel:V.resp,whatsapp:V.zap,email:V.email||null,pai:{nome:V.pai||null,rg:V.paiRg||null,cpf:V.paiCpf||null},mae:{nome:V.mae||null,rg:V.maeRg||null,cpf:V.maeCpf||null},categoria:V.cat||null,sexo:V.sexo||null,posicao:V.pos||null,clube_anterior:V.clube||null,foto_path:foto,docs_paths:dp,consentimento:!!V.c1,uso_imagem:!!V.c2});
 if(error)throw error;saved=true}catch(e){erro=e.message||'erro desconhecido'}}
 if(sb&&!saved){m.textContent='Não foi possível registrar a matrícula: '+erro+' Seus dados continuam na tela.';return}
 V={};s=0;draw();if(saved){IS_ATLETA=true;route()}
@@ -127,7 +133,7 @@ $('#adp').innerHTML=h}
 $('#side').onclick=e=>{if(e.target.dataset.i)adm(+e.target.dataset.i)};adm(0);
 const ST=['Recebida','Em análise','Aguardando documentos','Aprovada','Recusada','Arquivada'];
 let MF={q:'',arq:false};
-const mapM=r=>{const p=r.pai||{},q=r.mae||{};return{id:r.id,proto:r.protocolo,status:r.status,nome:r.nome,nasc:r.nascimento,rg:r.rg,cpf:r.cpf,cep:r.cep,resp:r.responsavel,zap:r.whatsapp,email:r.email,pai:p.nome,paiRg:p.rg,paiCpf:p.cpf,mae:q.nome,maeRg:q.rg,maeCpf:q.cpf,pos:r.posicao,cat:r.categoria,sexo:r.sexo,clube:r.clube_anterior,c2:r.uso_imagem,fotoPath:r.foto_path,docs:r.docs_paths||{},login:r.login,atletaUser:r.atleta_user,criado:r.criado}};
+const mapM=r=>{const p=r.pai||{},q=r.mae||{};return{dono:r.dono,id:r.id,proto:r.protocolo,status:r.status,nome:r.nome,nasc:r.nascimento,rg:r.rg,cpf:r.cpf,cep:r.cep,resp:r.responsavel,zap:r.whatsapp,email:r.email,pai:p.nome,paiRg:p.rg,paiCpf:p.cpf,mae:q.nome,maeRg:q.rg,maeCpf:q.cpf,pos:r.posicao,cat:r.categoria,sexo:r.sexo,clube:r.clube_anterior,c2:r.uso_imagem,fotoPath:r.foto_path,docs:r.docs_paths||{},login:r.login,atletaUser:r.atleta_user,criado:r.criado}};
 const sUrl=async p=>{if(!sb||!p)return null;const {data}=await sb.storage.from('documentos').createSignedUrl(p,300);return data?data.signedUrl:null};
 async function loadMat(){const el=$('#adp');if(!sb||!ME){el.innerHTML='<div class="empty"><b>Entre para ver as matrículas</b></div>';return}
 if(!['admin','secretaria','treinador'].includes(PAPEL)){el.innerHTML='<div class="empty"><b>Sem permissão</b>Seu perfil não acessa as matrículas.</div>';return}
@@ -164,19 +170,27 @@ box.innerHTML=`<div class="card"><h3>Acesso do atleta</h3><p>Login: <b>${esc(dat
 async function cart(){const m=MAT.find(x=>x.id===sel);if(!m)return;if(m.fotoPath&&!m.foto)m.foto=await sUrl(m.fotoPath);$('#ext').innerHTML=cartH(m)}
 function cartH(m){return `<div class="cart"><div class="ch"><img src="${document.querySelector('.shield').src}" alt=""><b>Instituto DF e Entorno</b></div><div class="cb">${m.foto?`<img class="ph2" src="${m.foto}" alt="Foto de ${esc(m.nome)}">`:'<div class="ph2">Sem foto</div>'}<div><h3>${esc(m.nome)}</h3><p>Nascimento: ${fd(m.nasc)}<br>RG: ${esc(m.rg)}<br>CPF: ${esc(m.cpf)}<br>Categoria: ${esc(m.cat||'—')}</p></div></div><div class="cf">Carteirinha do atleta · ${esc(m.proto)} · ${esc(m.status)}</div></div>`}
 async function vdocs(){const m=MAT.find(x=>x.id===sel),o=[];
-for(const [n,l] of [['cert','Certidão ou RG'],['res','Comprovante de residência'],['esc','Comprovante de escolaridade']]){const u=await sUrl(m.docs[n]);if(u)o.push(`<p><b>${l}</b></p><img style="max-width:100%;border-radius:8px" src="${u}" alt="${l}">`)}
-$('#ext').innerHTML=o.join('')||'<p class="note">Nenhum documento anexado.</p>'}
+for(const [n,l,g] of [...DOCS,[DOC_ANTIGO[0],DOC_ANTIGO[1],'Atleta']]){const u=await sUrl(m.docs[n]);if(u)o.push(`<p><b>${l}</b></p><a href="${u}" target="_blank" rel="noopener"><img style="max-width:100%;border-radius:8px" src="${u}" alt="${l}"></a>`)}
+const falta=DOCS.filter(d=>!m.docs[d[0]]).map(d=>d[1]);
+$('#ext').innerHTML=(o.join('')||'<p class="note">Nenhum documento anexado.</p>')+(falta.length?`<p class="note" style="margin-top:10px"><b>Ainda não enviados:</b> ${falta.join(' · ')}. Use Editar dados para adicionar.</p>`:'')}
 const MEF=[['nome','Nome completo'],['nasc','Data de nascimento','date'],['rg','RG'],['cpf','CPF'],['cep','CEP'],['resp','Responsável'],['zap','WhatsApp com DDD','tel'],['email','E-mail','email'],['pai','Nome do pai'],['paiRg','RG do pai'],['paiCpf','CPF do pai'],['mae','Nome da mãe'],['maeRg','RG da mãe'],['maeCpf','CPF da mãe'],['pos','Posição'],['cat','Categoria'],['sexo','Sexo','sel',['Masculino','Feminino']],['clube','Clube anterior']];
 function editM(){const m=MAT.find(x=>x.id===sel);if(!m)return;
-$('#adp').innerHTML=`<h3>Editar matrícula ${esc(m.proto)}</h3><div class="card">${MEF.map(([k,l,t,o])=>{const mk=maskOf(k);if(t==='sel')return `<label>${l}<select id="me_${k}"><option value=""></option>${o.map(x=>`<option${x===m[k]?' selected':''}>${x}</option>`).join('')}</select></label>`;return `<label>${l}<input id="me_${k}" type="${t||'text'}" ${mk?`inputmode="numeric" oninput="this.value=MASK.${mk}(this.value)"`:''} value="${esc(m[k]||'')}"></label>`}).join('')}<div class="row"><button class="btn" onclick="saveM()">Salvar</button><button class="btn alt" onclick="renderMat()">Cancelar</button></div><p class="note" id="mem" role="status"></p></div>`}
+$('#adp').innerHTML=`<h3>Editar matrícula ${esc(m.proto)}</h3><div class="card">${MEF.map(([k,l,t,o])=>{const mk=maskOf(k);if(t==='sel')return `<label>${l}<select id="me_${k}"><option value=""></option>${o.map(x=>`<option${x===m[k]?' selected':''}>${x}</option>`).join('')}</select></label>`;return `<label>${l}<input id="me_${k}" type="${t||'text'}" ${mk?`inputmode="numeric" oninput="this.value=MASK.${mk}(this.value)"`:''} value="${esc(m[k]||'')}"></label>`}).join('')}<h4 style="margin:16px 0 4px">Documentos</h4><p class="note" style="margin:0 0 6px">Escolha só o que quer adicionar ou trocar. O que já foi enviado não muda se você não escolher outro arquivo.</p>${['Atleta','Pai','Mãe'].map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<label>${l}${(k==='foto'?m.fotoPath:m.docs[k])?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="med_${k}"></label>`).join('')).join('')}<div class="row"><button class="btn" onclick="saveM()">Salvar</button><button class="btn alt" onclick="renderMat()">Cancelar</button></div><p class="note" id="mem" role="status"></p></div>`}
 async function saveM(){const m=MAT.find(x=>x.id===sel),g=k=>$('#me_'+k).value.trim(),n=$('#mem');
 if(!g('nome')||!g('nasc')){n.textContent='Preencha o nome e a data de nascimento.';return}
 for(const k of ['cpf','paiCpf','maeCpf'])if(g(k)&&!cpfOk(g(k))){n.textContent='CPF inválido: '+(k==='cpf'?'do atleta':k==='paiCpf'?'do pai':'da mãe')+'.';return}
 if(g('zap')&&!/^\d{10,11}$/.test(g('zap').replace(/\D/g,''))){n.textContent='WhatsApp: informe DDD e número.';return}
 if(g('cep')&&g('cep').replace(/\D/g,'').length!==8){n.textContent='O CEP precisa ter 8 números.';return}
 const nv=g=>g||null,row={nome:g('nome'),nascimento:g('nasc'),rg:nv(g('rg')),cpf:nv(g('cpf')),cep:nv(g('cep')),responsavel:nv(g('resp')),whatsapp:nv(g('zap')),email:nv(g('email')),pai:{nome:nv(g('pai')),rg:nv(g('paiRg')),cpf:nv(g('paiCpf'))},mae:{nome:nv(g('mae')),rg:nv(g('maeRg')),cpf:nv(g('maeCpf'))},posicao:nv(g('pos')),categoria:nv(g('cat')),sexo:nv(g('sexo')),clube_anterior:nv(g('clube')),atualizado:new Date().toISOString()};
-n.textContent='Salvando…';const {error}=await sb.from('matriculas').update(row).eq('id',m.id);
+n.textContent='Salvando…';
+const novos={};let foto=m.fotoPath,docs={...(m.docs||{})},qt=0;
+try{for(const [k] of DOCS_ALL){const inp=$('#med_'+k),f=inp&&inp.files&&inp.files[0];if(!f)continue;const d=await docRz(f,k),pa=`${m.dono}/${m.proto}-${docNome(k)}.jpg`;
+const u=await sb.storage.from('documentos').upload(pa,await toBlob(d),{contentType:'image/jpeg',upsert:true});if(u.error)throw u.error;if(k==='foto')foto=pa;else docs[k]=pa;qt++}}
+catch(e){n.textContent='Não foi possível enviar o arquivo: '+(e.message||e);return}
+if(qt){row.foto_path=foto;row.docs_paths=docs}
+const {error}=await sb.from('matriculas').update(row).eq('id',m.id);
 if(error){n.textContent='Não foi possível salvar: '+error.message;return}
+if(qt){m.fotoPath=foto;m.docs=docs}
 Object.assign(m,{nome:row.nome,nasc:row.nascimento,rg:row.rg,cpf:row.cpf,cep:row.cep,resp:row.responsavel,zap:row.whatsapp,email:row.email,pai:row.pai.nome,paiRg:row.pai.rg,paiCpf:row.pai.cpf,mae:row.mae.nome,maeRg:row.mae.rg,maeCpf:row.mae.cpf,pos:row.posicao,cat:row.categoria,sexo:row.sexo,clube:row.clube_anterior});renderMat()}
 async function delM(){const m=MAT.find(x=>x.id===sel);if(!m||!confirm('Excluir esta matrícula? Isso não pode ser desfeito.'))return;const ps=[m.fotoPath,...Object.values(m.docs)].filter(Boolean);
 const {error}=await sb.from('matriculas').delete().eq('id',m.id);if(error){alert('Não foi possível excluir: '+error.message);return}
@@ -401,12 +415,11 @@ RECOV=false;$('#ns_p').value=$('#ns_p2').value='';m.textContent='';const {data}=
 function logout(){if(sb)sb.auth.signOut();ME=null;PAPEL=null;OK=false;IS_ATLETA=false;want='inicio';location.hash='#inicio';route()}
 async function setMe(ses){ME=ses?ses.user:null;PAPEL=null;IS_ATLETA=false;if(ME){const {data}=await sb.from('perfis').select('papel').eq('id',ME.id).maybeSingle();PAPEL=data?data.papel:'atleta';if(!STAFF.includes(PAPEL)){const r=await sb.from('matriculas').select('id').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).limit(1);IS_ATLETA=!!(r.data&&r.data.length)}}OK=!!ME;route()}
 async function initAuth(){if(!sb)return;const {data}=await sb.auth.getSession();await setMe(data.session);sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')RECOV=true;setTimeout(()=>setMe(ses),0)})}
-const DOCS=[['foto','Foto do atleta'],['cert','Certidão de nascimento ou RG'],['res','Comprovante de residência'],['esc','Comprovante de escolaridade']];
-function docsForm(m){return `<details class="card" style="margin:8px 0" ${m.status==='Aguardando documentos'?'open':''}><summary><b>Enviar ou trocar documentos</b></summary>${DOCS.map(([k,l])=>`<label>${l}${(k==='foto'?m.fotoPath:m.docs[k])?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="rd_${k}_${m.id}"></label>`).join('')}<div class="row"><button class="btn" onclick="reenviar('${m.id}')">Enviar</button></div><p class="note" id="rdm_${m.id}" role="status"></p></details>`}
+function docsForm(m){const ja=k=>k==='foto'?m.fotoPath:m.docs[k],gr=['Atleta','Pai','Mãe'];return `<details class="card" style="margin:8px 0" ${m.status==='Aguardando documentos'?'open':''}><summary><b>Enviar ou trocar documentos</b></summary>${gr.map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<label>${l}${ja(k)?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="rd_${k}_${m.id}"></label>`).join('')).join('')}<div class="row"><button class="btn" onclick="reenviar('${m.id}')">Enviar</button></div><p class="note" id="rdm_${m.id}" role="status"></p></details>`}
 async function reenviar(id){const n=$('#rdm_'+id),{data:r}=await sb.from('matriculas').select('protocolo,status,foto_path,docs_paths').eq('id',id).single();if(!r){n.textContent='Não foi possível abrir a matrícula.';return}
 const docs={...(r.docs_paths||{})};let foto=r.foto_path,qt=0;n.textContent='Enviando…';
-try{for(const [k] of DOCS){const f=($('#rd_'+k+'_'+id)||{}).files&&$('#rd_'+k+'_'+id).files[0];if(!f)continue;
-const d=await rz(f,k==='foto'?320:700,k==='foto'?.8:.5);const nome=k==='foto'?'foto':{cert:'certidao',res:'residencia',esc:'escolaridade'}[k];const pa=`${ME.id}/${r.protocolo}-${nome}.jpg`;
+try{for(const [k] of DOCS_ALL){const f=($('#rd_'+k+'_'+id)||{}).files&&$('#rd_'+k+'_'+id).files[0];if(!f)continue;
+const d=await docRz(f,k);const pa=`${ME.id}/${r.protocolo}-${docNome(k)}.jpg`;
 const {error}=await sb.storage.from('documentos').upload(pa,await toBlob(d),{contentType:'image/jpeg',upsert:true});if(error)throw error;if(k==='foto')foto=pa;else docs[k]=pa;qt++}
 if(!qt){n.textContent='Escolha pelo menos uma foto.';return}
 const up={foto_path:foto,docs_paths:docs,atualizado:new Date().toISOString()};if(r.status==='Aguardando documentos')up.status='Em análise';
