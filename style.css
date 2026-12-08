@@ -100,3 +100,8 @@ nav{align-items:center}
 .chd{border:0;cursor:pointer;font:inherit;font-size:.85rem;color:var(--ink)}.chd.on{background:var(--acc);color:#1b1500}
 .st-presente{background:#d8f1e2;color:#14532d}.st-falta{background:#fbd9da;color:#7f1d1d}.st-justificada{background:#fdecc8;color:#6b4a00}
 .cobr{border-color:var(--acc);margin:10px 0}.cobr textarea{font-size:.95rem}
+/* contribuição mensal */
+.mssum{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:10px 0}.mssum .card{padding:12px}.mssum b{display:block;font:800 1.8rem/1 "Barlow Condensed","Arial Narrow",sans-serif}.mssum span{font-size:.85rem;color:var(--mut)}
+.mslem{margin:10px 0;border-color:var(--line)}.mslem.on{border:2px solid var(--acc)}
+.mst td{vertical-align:top}.msac{display:flex;flex-wrap:wrap;gap:6px}.btn.sm{padding:6px 10px;font-size:.85rem}
+.ms-pago{background:#d8f1e2;color:#14532d}.ms-enviado{background:#dbe8ff;color:#1e3a8a}.ms-pendente{background:var(--line);color:var(--ink)}.ms-atrasado{background:#fbd9da;color:#7f1d1d}.ms-isento{background:var(--line);color:var(--mut)}
