@@ -30,3 +30,12 @@ Rode `supabase/sql/ATUALIZAR-SUPABASE.sql` (junta 04 a 07) no SQL Editor. Se já
 ## Arquivos do site
 `index.html` (páginas), `style.css`, `app.js` (lógica), `img/` (fotos e logo).
 Entradas e saídas, Pagamentos, Sócios, Loja, Transparência e Usuários agora ficam no banco. Textos de privacidade e termos são modelo: revisar com advogado.
+
+## Chamada e frequência
+- Painel ADM > **Chamada**: o treinador ou o admin escolhe a categoria e a data, e marca cada atleta como Presente, Falta ou Justificada. A lista traz todos os atletas com matrícula **Aprovada** naquela categoria.
+- Abaixo da chamada aparece a tabela de frequência de cada atleta (este mês, 3 meses, ano ou tudo), com exportação para planilha. Frequência = presenças ÷ (presenças + faltas): a falta justificada não baixa a frequência.
+- O atleta e o responsável veem a própria frequência em **Minha matrícula**.
+- Antes de usar, rode `supabase/sql/25-chamada.sql` no SQL Editor (cria as tabelas `chamadas` e `presencas`, as regras de acesso e a função `frequencia`).
+
+## Matrícula pendente
+Nas matrículas com status Recebida, Em análise ou Aguardando documentos, o painel lista o que falta (foto e documentos) e monta a mensagem para o WhatsApp do responsável, que pode ser editada antes de enviar.
