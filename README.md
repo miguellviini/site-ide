@@ -39,3 +39,9 @@ Entradas e saídas, Pagamentos, Sócios, Loja, Transparência e Usuários agora 
 
 ## Matrícula pendente
 Nas matrículas com status Recebida, Em análise ou Aguardando documentos, o painel lista o que falta (foto e documentos) e monta a mensagem para o WhatsApp do responsável, que pode ser editada antes de enviar.
+
+## Contribuição mensal
+- Todo mês o sistema cria a cobrança de cada atleta com matrícula **Aprovada** (valor e dia de vencimento ajustáveis em Painel ADM > Financeiro; padrão R$ 35,00 até o dia 15).
+- No 1º dia útil, o painel Financeiro destaca o **lembrete por WhatsApp**: o botão "Enviar próximo lembrete" abre o WhatsApp de cada responsável com a mensagem pronta, um por vez, e marca quem já recebeu.
+- O responsável paga pelo Pix e envia o comprovante (foto ou PDF) em **Minha matrícula**. O financeiro vê o comprovante, confirma o pagamento e o site gera o **recibo numerado** (para imprimir ou salvar em PDF) e lança a entrada no caixa.
+- Antes de usar, rode `supabase/sql/26-mensalidades.sql` no SQL Editor.
