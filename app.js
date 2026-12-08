@@ -110,7 +110,7 @@ box.innerHTML='<p class="note">Salvando…</p>';const r=await userFn({acao:'nova
 await sb.from('pedidos_senha').update({status:'resolvido',resolvido_em:new Date().toISOString()}).eq('id',id);p.status='resolvido';
 const msg='Olá! Sua nova senha de acesso ao site do IDE é: '+sn+' . Entre com ela. Não compartilhe com ninguém.';
 box.innerHTML=`<p><b>Senha definida.</b> Passe para a pessoa agora: <b>${esc(sn)}</b></p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/55${dig(p.whatsapp)}?text=${encodeURIComponent(msg)}">Enviar pelo WhatsApp</a> <button class="btn alt" onclick="senhasLoad()">Concluir</button>`;pend0()}
-const M=['Dashboard','Entradas e saídas','Atletas','Matrículas','Categorias','Comissão técnica','Treinos e presença','Jogos','Notícias','Avisos','Galeria','Patrocinadores','Sócios','Pagamentos','Financeiro','Transparência','Loja','Eventos','Frases do carrossel','Textos do site','Usuários','Recuperação de senha','Auditoria'];
+const M=['Dashboard','Entradas e saídas','Atletas','Matrículas','Categorias','Comissão técnica','Treinos e presença','Chamada','Jogos','Notícias','Avisos','Galeria','Patrocinadores','Sócios','Pagamentos','Financeiro','Transparência','Loja','Eventos','Frases do carrossel','Textos do site','Usuários','Recuperação de senha','Auditoria'];
 $('#side').innerHTML=M.map((m,i)=>`<button data-i="${i}">${m}</button>`).join('');
 let cur=0,sel=null,MAT=[],unsub=null;
 async function pend0(){if(!sb||!ME||PAPEL!=='admin')return;const r=await sb.from('pedidos_senha').select('id',{count:'exact',head:true}).eq('status','pendente');const b=document.querySelector('#side button[data-i="'+M.indexOf('Recuperação de senha')+'"]');if(b)b.textContent='Recuperação de senha'+(r.count?' ('+r.count+' pedido'+(r.count>1?'s':'')+')':'')}
@@ -120,6 +120,7 @@ let h=`<h3>${M[i]}</h3>`;
 if(M[i]==='Dashboard'){h+='<div id="cx">Carregando…</div>';setTimeout(()=>cashLoad(dash),0)}
 else if(M[i]==='Entradas e saídas'){h+='<div id="cx">Carregando…</div>';setTimeout(()=>cashLoad(cash),0)}
 else if(M[i]==='Financeiro'){h+='<div id="cx">Carregando…</div>';setTimeout(()=>cashLoad(fin),0)}
+else if(M[i]==='Chamada'){h+='<div id="cx">Carregando…</div>';setTimeout(chLoad,0)}
 else if(M[i]==='Textos do site'){h+='<div id="cx">Carregando…</div>';setTimeout(txLoad,0)}
 else if(M[i]==='Recuperação de senha'){h+='<div id="cx">Carregando…</div>';setTimeout(senhasLoad,0)}
 else if(M[i]==='Usuários'){h+='<div id="cx">Carregando…</div>';setTimeout(usersLoad,0)}
@@ -152,7 +153,7 @@ $('#adp').innerHTML=`<button class="btn alt" onclick="sel=null;renderMat()">Volt
 <p>Pai: ${esc(m.pai||'—')} · RG ${esc(m.paiRg||'—')} · CPF ${esc(m.paiCpf||'—')}<br>Mãe: ${esc(m.mae||'—')} · RG ${esc(m.maeRg||'—')} · CPF ${esc(m.maeCpf||'—')}</p>
 <p>Posição: ${esc(m.pos||'—')} · Categoria: ${esc(m.cat||'—')} · Clube anterior: ${esc(m.clube||'—')}<br>Uso de imagem autorizado: ${m.c2?'sim':'não'}</p>
 <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/55${z}">WhatsApp</a>${m.email?`<a class="btn alt" href="mailto:${esc(m.email)}">E-mail</a>`:''}${['admin','secretaria'].includes(PAPEL)?`<button class="btn alt" onclick="editM()">Editar dados</button>`:''}<button class="btn alt" onclick="cart()">Carteirinha</button><button class="btn alt" onclick="vdocs()">Ver documentos</button>${m.status!=='Arquivada'?`<button class="btn alt" onclick="setSt('${esc(m.id)}','Arquivada')">Arquivar</button>`:''}${PAPEL==='admin'?`<button class="btn alt" onclick="delM()">Excluir</button>`:''}</div><div id="ext" style="margin-top:14px"></div></div>`}
-const acessoH=m=>m.status!=='Aprovada'?'<p class="note">Quando o status virar Aprovada, o sistema cria a conta do atleta, com login e senha próprios. A conta do responsável não muda.</p>':(m.login?`<p>Login do atleta: <b>${esc(m.login)}</b></p><button class="btn alt" onclick="gerarAcesso('${esc(m.id)}','nova_senha')">Gerar nova senha</button>`:`<p class="note">Aprovada, mas o atleta ainda não tem conta.</p><button class="btn" onclick="gerarAcesso('${esc(m.id)}','aprovar')">Gerar login e senha</button>`);
+const acessoH=m=>m.status!=='Aprovada'?cobrH(m)+'<p class="note">Quando o status virar Aprovada, o sistema cria a conta do atleta, com login e senha próprios. A conta do responsável não muda.</p>':(m.login?`<p>Login do atleta: <b>${esc(m.login)}</b></p><button class="btn alt" onclick="gerarAcesso('${esc(m.id)}','nova_senha')">Gerar nova senha</button>`:`<p class="note">Aprovada, mas o atleta ainda não tem conta.</p><button class="btn" onclick="gerarAcesso('${esc(m.id)}','aprovar')">Gerar login e senha</button>`);
 async function setSt(id,v,el){const x=MAT.find(y=>y.id===id),ant=x?x.status:null;
 if(v==='Aprovada'){const ok=await gerarAcesso(id,'aprovar');if(!ok&&el&&ant)el.value=ant;return}
 const {error}=await sb.from('matriculas').update({status:v,atualizado:new Date().toISOString()}).eq('id',id);
@@ -168,11 +169,11 @@ const z=String((x&&x.zap)||'').replace(/\D/g,'');
 const txt='Instituto DF e Entorno - acesso do atleta à Área do atleta\nLogin: '+data.login+'\nSenha: '+data.senha+'\nEntre em: '+location.origin+location.pathname+'#login';
 box.innerHTML=`<div class="card"><h3>Acesso do atleta</h3><p>Login: <b>${esc(data.login)}</b><br>Senha: <b>${esc(data.senha)}</b></p><p class="note">Envie agora: a senha não fica salva e não aparece de novo. Se precisar, gere uma nova.</p><div class="row">${z?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/55${z}?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a>`:''}<button class="btn alt" onclick="navigator.clipboard&&navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(txt)}'))">Copiar</button></div></div>`;return true}
 async function cart(){const m=MAT.find(x=>x.id===sel);if(!m)return;if(m.fotoPath&&!m.foto)m.foto=await sUrl(m.fotoPath);$('#ext').innerHTML=cartH(m)}
-function cartH(m){return `<div class="cart"><div class="ch"><img src="${document.querySelector('.shield').src}" alt=""><b>Instituto DF e Entorno</b></div><div class="cb">${m.foto?`<img class="ph2" src="${m.foto}" alt="Foto de ${esc(m.nome)}">`:'<div class="ph2">Sem foto</div>'}<div><h3>${esc(m.nome)}</h3><p>Nascimento: ${fd(m.nasc)}<br>RG: ${esc(m.rg)}<br>CPF: ${esc(m.cpf)}<br>Categoria: ${esc(m.cat||'—')}</p></div></div><div class="cf">Carteirinha do atleta · ${esc(m.proto)} · ${esc(m.status)}</div></div>`}
+function cartH(m){return `<div class="cart"><div class="ch"><img src="${document.querySelector('.shield').src}" alt=""><b>Instituto DF e Entorno</b></div><div class="cb">${m.foto?`<img class="ph2" src="${m.foto}" alt="Foto de ${esc(m.nome)}">`:'<div class="ph2">Sem foto</div>'}<div><h3>${esc(m.nome)}</h3><p>Nascimento: ${fd(m.nasc)}<br>RG: ${esc(m.rg)}<br>CPF: ${esc(m.cpf)}<br>Categoria: ${esc(m.cat||'—')}</p></div></div></div>`}
 async function vdocs(){const m=MAT.find(x=>x.id===sel),o=[];
 for(const [n,l,g] of [...DOCS,[DOC_ANTIGO[0],DOC_ANTIGO[1],'Atleta']]){const u=await sUrl(m.docs[n]);if(u)o.push(`<p><b>${l}</b></p><a href="${u}" target="_blank" rel="noopener"><img style="max-width:100%;border-radius:8px" src="${u}" alt="${l}"></a>`)}
 const falta=DOCS.filter(d=>!m.docs[d[0]]).map(d=>d[1]);
-$('#ext').innerHTML=(o.join('')||'<p class="note">Nenhum documento anexado.</p>')+(falta.length?`<p class="note" style="margin-top:10px"><b>Ainda não enviados:</b> ${falta.join(' · ')}. Use Editar dados para adicionar.</p>`:'')}
+$('#ext').innerHTML=(o.join('')||'<p class="note">Nenhum documento anexado.</p>')+(falta.length?`<p class="note" style="margin-top:10px"><b>Ainda não enviados:</b> ${falta.join(' · ')}. Use Editar dados para adicionar.</p>${cobrH(m,'d')}`:'')}
 const MEF=[['nome','Nome completo'],['nasc','Data de nascimento','date'],['rg','RG'],['cpf','CPF'],['cep','CEP'],['resp','Responsável'],['zap','WhatsApp com DDD','tel'],['email','E-mail','email'],['pai','Nome do pai'],['paiRg','RG do pai'],['paiCpf','CPF do pai'],['mae','Nome da mãe'],['maeRg','RG da mãe'],['maeCpf','CPF da mãe'],['pos','Posição'],['cat','Categoria'],['sexo','Sexo','sel',['Masculino','Feminino']],['clube','Clube anterior']];
 function editM(){const m=MAT.find(x=>x.id===sel);if(!m)return;
 $('#adp').innerHTML=`<h3>Editar matrícula ${esc(m.proto)}</h3><div class="card">${MEF.map(([k,l,t,o])=>{const mk=maskOf(k);if(t==='sel')return `<label>${l}<select id="me_${k}"><option value=""></option>${o.map(x=>`<option${x===m[k]?' selected':''}>${x}</option>`).join('')}</select></label>`;return `<label>${l}<input id="me_${k}" type="${t||'text'}" ${mk?`inputmode="numeric" oninput="this.value=MASK.${mk}(this.value)"`:''} value="${esc(m[k]||'')}"></label>`}).join('')}<h4 style="margin:16px 0 4px">Documentos</h4><p class="note" style="margin:0 0 6px">Escolha só o que quer adicionar ou trocar. O que já foi enviado não muda se você não escolher outro arquivo.</p>${['Atleta','Pai','Mãe'].map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<label>${l}${(k==='foto'?m.fotoPath:m.docs[k])?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="med_${k}"></label>`).join('')).join('')}<div class="row"><button class="btn" onclick="saveM()">Salvar</button><button class="btn alt" onclick="renderMat()">Cancelar</button></div><p class="note" id="mem" role="status"></p></div>`}
@@ -415,7 +416,7 @@ RECOV=false;$('#ns_p').value=$('#ns_p2').value='';m.textContent='';const {data}=
 function logout(){if(sb)sb.auth.signOut();ME=null;PAPEL=null;OK=false;IS_ATLETA=false;want='inicio';location.hash='#inicio';route()}
 async function setMe(ses){ME=ses?ses.user:null;PAPEL=null;IS_ATLETA=false;if(ME){const {data}=await sb.from('perfis').select('papel').eq('id',ME.id).maybeSingle();PAPEL=data?data.papel:'atleta';if(!STAFF.includes(PAPEL)){const r=await sb.from('matriculas').select('id').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).limit(1);IS_ATLETA=!!(r.data&&r.data.length)}}OK=!!ME;route()}
 async function initAuth(){if(!sb)return;const {data}=await sb.auth.getSession();await setMe(data.session);sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')RECOV=true;setTimeout(()=>setMe(ses),0)})}
-function docsForm(m){const ja=k=>k==='foto'?m.fotoPath:m.docs[k],gr=['Atleta','Pai','Mãe'];return `<details class="card" style="margin:8px 0" ${m.status==='Aguardando documentos'?'open':''}><summary><b>Enviar ou trocar documentos</b></summary>${gr.map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<label>${l}${ja(k)?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="rd_${k}_${m.id}"></label>`).join('')).join('')}<div class="row"><button class="btn" onclick="reenviar('${m.id}')">Enviar</button></div><p class="note" id="rdm_${m.id}" role="status"></p></details>`}
+function docsForm(m){const ja=k=>k==='foto'?m.fotoPath:m.docs[k],gr=['Atleta','Pai','Mãe'];return `<details class="card" style="margin:8px 0" ${m.status==='Aguardando documentos'?'open':''}><summary><b>Enviar ou trocar documentos</b></summary>${(()=>{const f=faltas(m);return f.length?`<p class="note"><b>Ainda falta enviar:</b> ${f.map(esc).join(' · ')}</p>`:''})()}${gr.map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<label>${l}${ja(k)?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="rd_${k}_${m.id}"></label>`).join('')).join('')}<div class="row"><button class="btn" onclick="reenviar('${m.id}')">Enviar</button></div><p class="note" id="rdm_${m.id}" role="status"></p></details>`}
 async function reenviar(id){const n=$('#rdm_'+id),{data:r}=await sb.from('matriculas').select('protocolo,status,foto_path,docs_paths').eq('id',id).single();if(!r){n.textContent='Não foi possível abrir a matrícula.';return}
 const docs={...(r.docs_paths||{})};let foto=r.foto_path,qt=0;n.textContent='Enviando…';
 try{for(const [k] of DOCS_ALL){const f=($('#rd_'+k+'_'+id)||{}).files&&$('#rd_'+k+'_'+id).files[0];if(!f)continue;
@@ -429,11 +430,84 @@ const {data,error}=await sb.from('matriculas').select('*').or('dono.eq.'+ME.id+'
 if(error){el.innerHTML='<div class="empty"><b>Não foi possível carregar</b>Tente de novo em instantes.</div>';return}
 if(!data.length){el.innerHTML='<div class="empty"><b>Nenhuma matrícula nesta conta</b>Faça a pré-matrícula na aba Matrícula.</div>';return}
 const MSG={'Recebida':'Recebemos a matrícula. A comissão técnica vai analisar. Volte aqui para acompanhar.','Em análise':'A comissão técnica está analisando a matrícula.','Aguardando documentos':'Faltam documentos. Envie abaixo a foto ou os documentos que faltam e a comissão vai conferir de novo.','Recusada':'A matrícula não foi aceita. Fale com o IDE para saber o motivo.','Arquivada':'Esta matrícula foi arquivada.','Aprovada':'Matrícula aprovada! Veja abaixo a carteirinha do atleta.'};
-let h='';for(const r of data){const m=mapM(r);m.foto=await sUrl(m.fotoPath);h+=`<div class="card" style="margin-bottom:12px"><p>Atleta <b>${esc(m.nome)}</b> · Protocolo <b>${esc(m.proto)}</b></p><p>Status: <span class="badge">${esc(m.status)}</span></p><p>${MSG[m.status]||''}</p>${r.dono===ME.id&&['Recebida','Em análise','Aguardando documentos'].includes(m.status)?docsForm(m):''}${m.status==='Aprovada'?(m.login?`<p class="note">Login do atleta: <b>${esc(m.login)}</b>. A senha foi entregue pela secretaria.</p>`:'')+cartH(m):''}</div>`}el.innerHTML=h+'<p class="note">Treinos na Arena Ribamar, a partir das 18h50.</p>'}
+let h='';for(const r of data){const m=mapM(r);m.foto=await sUrl(m.fotoPath);h+=`<div class="card" style="margin-bottom:12px"><p>Atleta <b>${esc(m.nome)}</b> · Protocolo <b>${esc(m.proto)}</b></p><p>Status: <span class="badge">${esc(m.status)}</span></p><p>${MSG[m.status]||''}</p>${r.dono===ME.id&&['Recebida','Em análise','Aguardando documentos'].includes(m.status)?docsForm(m):''}${m.status==='Aprovada'?(m.login?`<p class="note">Login do atleta: <b>${esc(m.login)}</b>. A senha foi entregue pela secretaria.</p>`:'')+cartH(m)+`<div id="fq_${m.id}"></div>`:''}</div>`}el.innerHTML=h+'<p class="note">Treinos na Arena Ribamar, a partir das 18h50.</p>';data.filter(r=>r.status==='Aprovada').forEach(r=>minhaFreq(r.id))}
 document.querySelector('.gal').onclick=e=>{const b=e.target.closest('.gi');if(!b)return;const i=b.querySelector('img');$('#lbi').src=i.src;$('#lbi').alt=i.alt;$('#lb').showModal()};$('#lbx').onclick=()=>$('#lb').close();$('#lb').onclick=e=>{if(e.target.id==='lb')e.target.close()};
 renderPay();
 initAuth();pubLoad();payFetch();
 window.__ide_ok=true;
+
+// Pendências da matrícula: o que falta e a mensagem pronta para o WhatsApp do responsável
+const PENDST=['Recebida','Em análise','Aguardando documentos'];
+function faltas(m){const d=m.docs||{},l=[];if(!m.fotoPath)l.push('Foto do atleta');
+DOCS.forEach(([k,n,g])=>{if(d[k])return;if((k==='rg_f'||k==='rg_v')&&d.cert)return;if(g==='Pai'&&!m.pai)return;if(g==='Mãe'&&!m.mae)return;l.push(n)});return l}
+function cobrTxt(m){const f=faltas(m),n=String(m.resp||'').trim().split(/\s+/)[0];
+return `Olá${n?', '+n:''}! Aqui é o Instituto DF e Entorno.\nA matrícula de ${m.nome} (protocolo ${m.proto}) está pendente`+(f.length?`. Ainda falta enviar:\n${f.map(x=>'• '+x).join('\n')}`:' e precisamos que você confira e reenvie os documentos.')+`\n\nVocê pode enviar pelo site, em Minha matrícula > Enviar ou trocar documentos: ${location.origin+location.pathname}#atleta\nSe preferir, responda esta mensagem com as fotos. Obrigado!`}
+function cobrH(m,sf){sf=sf||'';if(!PENDST.includes(m.status))return'';const z=dig(m.zap),f=faltas(m);if(!f.length&&m.status!=='Aguardando documentos')return'';
+return `<div class="card cobr"><p><b>${f.length?'Faltando na matrícula':'Matrícula com pendência'}</b></p>${f.length?`<p class="note">${f.map(esc).join(' · ')}</p>`:''}<label for="cb${sf}_${m.id}">Mensagem para o responsável (pode editar)</label><textarea id="cb${sf}_${m.id}" rows="8">${esc(cobrTxt(m))}</textarea><div class="row">${z?`<button class="btn" type="button" onclick="cobrar('${esc(m.id)}','${sf}')">Enviar no WhatsApp</button>`:'<p class="note">Sem WhatsApp do responsável cadastrado. Use Editar dados para incluir.</p>'}</div></div>`}
+function cobrar(id,sf){const m=MAT.find(x=>x.id===id),t=$('#cb'+(sf||'')+'_'+id);if(!m||!t)return;window.open('https://wa.me/55'+dig(m.zap)+'?text='+encodeURIComponent(t.value),'_blank','noopener')}
+
+// Chamada: o treinador escolhe a categoria e a data e marca cada atleta (só treinador e admin).
+// Frequência = presenças ÷ (presenças + faltas). A falta justificada não conta contra o atleta.
+const PRES={presente:['P','Presente'],falta:['F','Falta'],justificada:['J','Justificada']};
+let CH={cat:'',data:'',per:'mes',atl:[],marc:{},id:null,lista:[],rows:[]};
+function hojeISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function freqPct(p,f){return p+f?Math.round(p*100/(p+f)):null}
+function freqCor(v){return v==null?'':v>=75?'ok':v>=50?'med':'baixo'}
+function chDe(per){const d=new Date();if(per==='mes')d.setDate(1);else if(per==='3m')d.setMonth(d.getMonth()-3);else if(per==='ano'){d.setMonth(0);d.setDate(1)}else return null;d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+async function chLoad(){const el=$('#cx');if(!el)return;if(!sb||!ME){el.innerHTML='<div class="empty"><b>Entre para fazer a chamada</b></div>';return}
+if(!['admin','treinador'].includes(PAPEL)){el.innerHTML='<div class="empty"><b>Sem acesso</b>Só o treinador e o administrador fazem a chamada.</div>';return}
+const [c,m]=await Promise.all([sb.from('categorias').select('nome'),sb.from('matriculas').select('categoria').eq('status','Aprovada')]);
+const K={},qt={};[...(c.data||[]).map(x=>x.nome),...(m.data||[]).map(x=>x.categoria)].filter(Boolean).forEach(x=>{x=String(x).trim();const k=x.toLowerCase();if(!K[k])K[k]=x});
+(m.data||[]).forEach(x=>{const k=String(x.categoria||'').trim().toLowerCase();if(k)qt[k]=(qt[k]||0)+1});
+const cats=ordCat(Object.values(K).map(nome=>({nome}))).map(x=>x.nome);
+if(!CH.data)CH.data=hojeISO();if(!cats.includes(CH.cat))CH.cat=cats.find(x=>qt[x.toLowerCase()])||cats[0]||'';
+if(!cats.length){el.innerHTML='<div class="empty"><b>Nenhuma categoria</b>Cadastre as categorias e aprove matrículas para fazer a chamada.</div>';return}
+el.innerHTML=`<div class="card"><p class="note" style="margin-top:0">Escolha a categoria e a data. Aparecem todos os atletas com matrícula aprovada nessa categoria.</p><div class="grid"><label>Categoria<select id="ch_cat" onchange="CH.cat=this.value;chOpen()">${cats.map(x=>`<option value="${esc(x)}"${x===CH.cat?' selected':''}>${esc(x)} (${qt[x.toLowerCase()]||0})</option>`).join('')}</select></label><label>Data do treino<input id="ch_dt" type="date" value="${CH.data}" max="${hojeISO()}" onchange="if(this.value){CH.data=this.value;chOpen()}"></label></div></div><div id="chf" style="margin-top:12px"></div><div id="chs" style="margin-top:16px"></div><div id="chh" style="margin-top:16px"></div>`;chOpen()}
+async function chOpen(){const b=$('#chf');if(!b)return;b.innerHTML='<p class="note">Carregando…</p>';
+const [a,c]=await Promise.all([sb.from('matriculas').select('id,nome').eq('status','Aprovada').ilike('categoria',CH.cat).order('nome'),sb.from('chamadas').select('id,data').eq('categoria',CH.cat).order('data',{ascending:false})]);
+if(a.error||c.error){const e=(a.error||c.error).message;b.innerHTML='<div class="empty"><b>Não foi possível abrir a chamada</b>'+esc(e)+'<br>Se for a primeira vez, rode o arquivo supabase/sql/25-chamada.sql no Supabase.</div>';$('#chs').innerHTML='';$('#chh').innerHTML='';return}
+CH.atl=a.data;CH.lista=c.data;const ex=c.data.find(x=>x.data===CH.data);CH.id=ex?ex.id:null;CH.marc={};
+if(CH.id){const p=await sb.from('presencas').select('matricula_id,status').eq('chamada_id',CH.id);(p.data||[]).forEach(x=>CH.marc[x.matricula_id]=x.status)}
+chRender();chHist();chStats()}
+function chRender(msg){const b=$('#chf');if(!b)return;
+if(!CH.atl.length){b.innerHTML=`<div class="empty"><b>Nenhum atleta aprovado em ${esc(CH.cat)}</b>A lista vem das matrículas aprovadas com esta categoria.</div>`;return}
+const n=k=>CH.atl.filter(x=>CH.marc[x.id]===k).length,sem=CH.atl.filter(x=>!CH.marc[x.id]).length;
+b.innerHTML=`<div class="card"><div class="row" style="margin:0 0 6px;align-items:center;justify-content:space-between"><h3 style="margin:0">Chamada · ${esc(CH.cat)} · ${fd(CH.data)}</h3>${CH.id?'<span class="badge">já salva: dá para corrigir</span>':''}</div>
+<p class="note">${CH.atl.length} atleta(s) · ${n('presente')} presente(s) · ${n('falta')} falta(s) · ${n('justificada')} justificada(s)${sem?` · <b>${sem} sem marcação</b>`:''}</p>
+<div class="row" style="margin:6px 0 10px"><button class="btn alt" type="button" onclick="chTodos()">Marcar todos presentes</button></div>
+<div class="chl">${CH.atl.map(x=>`<div class="chr"><span class="chn">${esc(x.nome)}</span><span class="seg" role="group" aria-label="Presença de ${esc(x.nome)}">${Object.entries(PRES).map(([k,[s,l]])=>`<button type="button" class="${k}${CH.marc[x.id]===k?' on':''}" aria-pressed="${CH.marc[x.id]===k}" title="${l}" onclick="chMark('${x.id}','${k}')">${s}<span> ${l}</span></button>`).join('')}</span></div>`).join('')}</div>
+<div class="row"><button class="btn" type="button" onclick="chSave()">Salvar chamada</button>${CH.id?'<button class="btn alt" type="button" onclick="chDel()">Apagar esta chamada</button>':''}</div><p class="note" id="chm" role="status">${esc(msg||'')}</p></div>`}
+function chMark(id,k){CH.marc[id]=k;chRender()}
+function chTodos(){CH.atl.forEach(x=>{if(!CH.marc[x.id])CH.marc[x.id]='presente'});chRender()}
+async function chSave(){const m=$('#chm'),sem=CH.atl.filter(x=>!CH.marc[x.id]);
+if(sem.length){m.textContent='Marque todos antes de salvar. Sem marcação: '+sem.map(x=>x.nome).join(', ')+'.';return}
+m.textContent='Salvando…';
+const c=await sb.from('chamadas').upsert({categoria:CH.cat,data:CH.data,feita_por:ME.id,atualizado:new Date().toISOString()},{onConflict:'categoria,data'}).select('id').single();
+if(c.error){m.textContent='Não foi possível salvar: '+c.error.message;return}
+const id=c.data.id,{error}=await sb.from('presencas').upsert(CH.atl.map(x=>({chamada_id:id,matricula_id:x.id,status:CH.marc[x.id]})),{onConflict:'chamada_id,matricula_id'});
+if(error){m.textContent='Não foi possível salvar as presenças: '+error.message;return}
+CH.id=id;if(!CH.lista.some(x=>x.id===id)){CH.lista.push({id,data:CH.data});CH.lista.sort((p,q)=>q.data.localeCompare(p.data))}
+chRender('Chamada salva.');chHist();chStats()}
+async function chDel(){if(!CH.id||!confirm('Apagar a chamada de '+CH.cat+' do dia '+fd(CH.data)+'? As presenças desse dia saem da frequência.'))return;
+const {error}=await sb.from('chamadas').delete().eq('id',CH.id);if(error){$('#chm').textContent='Não foi possível apagar: '+error.message;return}chOpen()}
+function chHist(){const h=$('#chh');if(!h)return;h.innerHTML=CH.lista.length?`<div class="card"><h3>Chamadas feitas · ${esc(CH.cat)}</h3><p class="note">Toque em uma data para ver ou corrigir.</p><div class="row" style="margin-top:6px">${CH.lista.slice(0,30).map(x=>`<button type="button" class="badge chd${x.data===CH.data?' on':''}" onclick="chDia('${x.data}')">${fd(x.data)}</button>`).join('')}</div></div>`:''}
+function chDia(d){CH.data=d;const i=$('#ch_dt');if(i)i.value=d;chOpen()}
+async function chStats(){const s=$('#chs');if(!s)return;if(!CH.atl.length){s.innerHTML='';return}const de=chDe(CH.per);let q=sb.from('chamadas').select('id',{count:'exact',head:true}).eq('categoria',CH.cat);if(de)q=q.gte('data',de);
+const [r,c]=await Promise.all([sb.rpc('frequencia',{p_categoria:CH.cat,p_de:de,p_ate:null}),q]);
+if(r.error){s.innerHTML='<div class="empty"><b>Frequência indisponível</b>'+esc(r.error.message)+'</div>';return}
+const F={};(r.data||[]).forEach(x=>F[x.matricula_id]=x);
+CH.rows=CH.atl.map(a=>{const x=F[a.id]||{presentes:0,faltas:0,justificadas:0};return{nome:a.nome,p:x.presentes,f:x.faltas,j:x.justificadas,pc:freqPct(x.presentes,x.faltas)}});
+s.innerHTML=`<div class="card"><div class="row" style="margin:0 0 8px;align-items:end;justify-content:space-between"><h3 style="margin:0">Frequência · ${esc(CH.cat)}</h3><label style="margin:0">Período<select onchange="CH.per=this.value;chStats()">${[['mes','Este mês'],['3m','Últimos 3 meses'],['ano','Este ano'],['tudo','Tudo']].map(([k,l])=>`<option value="${k}"${CH.per===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+<p class="note">${c.count||0} treino(s) com chamada no período. Frequência = presenças ÷ (presenças + faltas). A falta justificada não baixa a frequência.</p>
+${CH.rows.length?`<div class="scroll"><table class="freq"><tr><th>Atleta</th><th title="Presenças">P</th><th title="Faltas">F</th><th title="Faltas justificadas">J</th><th>Frequência</th></tr>${CH.rows.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.p}</td><td>${x.f}</td><td>${x.j}</td><td class="nw">${x.pc==null?'<span class="note">sem chamadas</span>':`<span class="fb ${freqCor(x.pc)}"><i style="width:${x.pc}%"></i></span><b>${x.pc}%</b>`}</td></tr>`).join('')}</table></div><div class="row"><button class="btn alt" type="button" onclick="chCsv()">Exportar planilha</button></div>`:''}</div>`}
+function chCsv(){csv('frequencia-'+CH.cat.replace(/\W+/g,'-'),[['Atleta','nome'],['Presenças','p'],['Faltas','f'],['Faltas justificadas','j'],['Frequência (%)','pc']],CH.rows)}
+// Área do atleta: frequência da própria matrícula
+async function minhaFreq(id){const el=$('#fq_'+id);if(!el||!sb)return;
+const {data,error}=await sb.from('presencas').select('status,chamadas(data)').eq('matricula_id',id);if(error)return;
+if(!data.length){el.innerHTML='<div class="card freqbox"><h3>Frequência nos treinos</h3><p class="note">Ainda não há chamadas registradas.</p></div>';return}
+const k=s=>data.filter(x=>x.status===s).length,p=k('presente'),f=k('falta'),j=k('justificada'),pc=freqPct(p,f);
+const ult=data.filter(x=>x.chamadas&&PRES[x.status]).sort((a,b)=>b.chamadas.data.localeCompare(a.chamadas.data)).slice(0,10);
+el.innerHTML=`<div class="card freqbox"><h3>Frequência nos treinos</h3><div class="fbig ${freqCor(pc)}">${pc==null?'—':pc+'%'}</div><span class="fb ${freqCor(pc)}"><i style="width:${pc||0}%"></i></span><p class="note">${p} presença(s) · ${f} falta(s) · ${j} falta(s) justificada(s). A falta justificada não baixa a frequência.</p>${ult.length?`<p class="note" style="margin:8px 0 0"><b>Últimos treinos</b></p><div class="row" style="margin-top:6px">${ult.map(x=>`<span class="badge st-${x.status}">${fd(x.chamadas.data)} · ${PRES[x.status][1]}</span>`).join('')}</div>`:''}</div>`}
 
 // menu agrupado: fecha ao clicar fora ou em um item; abre só um grupo por vez
 document.addEventListener('click',e=>{document.querySelectorAll('#nav .ng[open]').forEach(g=>{if(!g.contains(e.target)||e.target.closest('.gm a'))g.open=false})});
