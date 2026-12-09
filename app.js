@@ -42,7 +42,7 @@ F[s][1].forEach(([k,l,t,o])=>{if(t==='chk')h+=`<label><input type="checkbox" sty
 else if(t==='img')h+=`<div class="foto-campo"><span class="foto-l">${l}</span>${fotoBtns('fi_'+k,`pick('${k}',this)`)}</div><p class="note" id="n_${k}">${V[k]?'<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada.':''}</p>`;
 else if(t==='sel')h+=`<label>${l}<select onchange="V.${k}=this.value"><option value="">Selecione</option>${(k==='cat'?CATN:o).map(x=>`<option${V[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
 else{const mk=maskOf(k);h+=`<label>${l}<input type="${t||'text'}" ${mk?`inputmode="numeric" autocomplete="off" oninput="this.value=MASK.${mk}(this.value);V.${k}=this.value"`:`oninput="V.${k}=this.value"`} value="${esc(V[k])}"></label>`}});
-if(s===F.length-1)h+=`<p>Atleta: <b>${esc(V.nome)}</b><br>Responsável: <b>${esc(V.resp)}</b></p><p class="note">Confira os dados. Ao enviar, você recebe um protocolo e abre a conversa com o WhatsApp do IDE já com os dados da matrícula.</p>${(sb&&!ME)?`<div class="card"><h3>Crie o seu acesso</h3><p class="note">Seu login será o e-mail <b>${esc(V.email||'(volte e informe o e-mail do responsável)')}</b>. Com ele você acompanha a matrícula depois.</p><label>Senha (8 ou mais caracteres)<input type="password" autocomplete="new-password" oninput="V.senha=this.value"></label><label>Repita a senha<input type="password" autocomplete="new-password" oninput="V.senha2=this.value"></label></div>`:''}`;
+if(s===F.length-1)h+=`<p>Atleta: <b>${esc(V.nome)}</b><br>Responsável: <b>${esc(V.resp)}</b></p><p class="note">Confira os dados. Ao enviar, você recebe um protocolo e abre a conversa com o WhatsApp do IDE já com os dados da matrícula.</p>${(sb&&!ME)?acessoCard():''}`;
 $('#fs').innerHTML=h;$('#bp').style.visibility=s?'visible':'hidden';$('#bn').textContent=s===F.length-1?'Enviar pré-matrícula':'Continuar'}
 function stepOk(){if(sb&&!ME&&F[s][1].some(x=>x[0]==='email')&&!V.email){$('#fm').textContent='Informe o e-mail: ele será o login da conta.';return false}
 for(const [k] of F[s][1]){if(REQ[k]&&!V[k]){$('#fm').textContent='Preencha: '+REQ[k]+'.';return false}if(/cpf$/i.test(k)&&V[k]&&!cpfOk(V[k])){$('#fm').textContent='O CPF informado não é válido. Confira os números.';return false}}if(s===0&&V.nasc){const d=new Date(V.nasc),h=new Date();if(d>h||d.getFullYear()<h.getFullYear()-60){$('#fm').textContent='Confira a data de nascimento.';return false}}
@@ -59,20 +59,21 @@ if(ok){const r=await sb.auth.signInWithPassword({email:V.email,password:V.senha}
 const r=await sb.auth.signUp({email:V.email,password:V.senha});if(r.error){if(/registered|exists/i.test(r.error.message))throw new Error(JAEXISTE);throw r.error}if(r.data.session)await setMe(r.data.session)}
 async function send(){const m=$('#fm');if(!sb){m.textContent=noSb;return}
 if(!ME){if(!V.email){m.textContent='Informe o e-mail do responsável (etapa Responsável): ele será o seu login.';return}
-if(!V.senha||V.senha.length<8){m.textContent='Crie uma senha de 8 ou mais caracteres.';return}
-if(V.senha!==V.senha2){m.textContent='As senhas não conferem.';return}}
-if(ME){const du=await sb.from('matriculas').select('protocolo,status').eq('dono',ME.id).eq('cpf',V.cpf).not('status','in','(Recusada,Arquivada)').limit(1);if(du.data&&du.data.length){m.textContent='Já existe uma matrícula deste atleta nesta conta (protocolo '+du.data[0].protocolo+', '+du.data[0].status+'). Veja na Área do atleta.';return}}
+if(V._temConta){if(!V.senhaE){m.textContent='Digite a sua senha para entrar e enviar a matrícula.';return}}else{if(!V.senha||V.senha.length<8){m.textContent='Crie uma senha de 8 ou mais caracteres.';return}
+if(V.senha!==V.senha2){m.textContent='As senhas não conferem.';return}}}
+if(ME){const dm=await dupMsg();if(dm){m.textContent=dm;return}}
 m.textContent='Enviando…';
 const proto='IDE-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
 const msg=waMsg(proto),z=String(PAY.whats||'').replace(/\D/g,'');let saved=false,erro='';
 if(sb){try{
-if(!ME){await criaConta();if(!ME)throw new Error('Conta criada. Confirme o e-mail recebido e depois entre no site: o que você preencheu fica salvo e você continua de onde parou.')}
+if(!ME&&V._temConta){const r=await sb.auth.signInWithPassword({email:toEmail(V.email),password:V.senhaE});if(r.error)throw new Error('a senha não confere com o e-mail '+V.email+'. Confira ou toque em Esqueci a senha.');await setMe(r.data.session);const dm=await dupMsg();if(dm)throw new Error(dm)}
+if(!ME){await criaConta();if(!ME){V._temConta=1;throw new Error('Conta criada. Confirme o e-mail recebido e depois entre no site: o que você preencheu fica salvo e você continua de onde parou.')}}
 const uid=(await sb.auth.getUser()).data.user.id;
 const up=async(k,nome)=>{if(!V[k])return null;const pa=`${uid}/${proto}-${nome}.jpg`;const {error}=await sb.storage.from('documentos').upload(pa,await toBlob(V[k]),{contentType:'image/jpeg',upsert:true});if(error)throw error;return pa};
 const foto=await up('foto','foto'),dp={};for(const [k] of DOCS){const p=await up('d_'+k,docNome(k));if(p)dp[k]=p}
 const {error}=await sb.from('matriculas').insert({protocolo:proto,nome:V.nome,nascimento:V.nasc,rg:V.rg,cpf:V.cpf,cep:V.cep||null,responsavel:V.resp,whatsapp:V.zap,email:V.email||null,pai:{nome:V.pai||null,rg:V.paiRg||null,cpf:V.paiCpf||null},mae:{nome:V.mae||null,rg:V.maeRg||null,cpf:V.maeCpf||null},categoria:V.cat||null,sexo:V.sexo||null,posicao:V.pos||null,clube_anterior:V.clube||null,foto_path:foto,docs_paths:dp,consentimento:!!V.c1,uso_imagem:!!V.c2});
 if(error)throw error;saved=true}catch(e){erro=e.message||'erro desconhecido'}}
-if(sb&&!saved){rascGrava();const lg=!ME&&/já tem conta|Confirme o e-mail/.test(erro);if(lg)want='matricula';m.innerHTML=esc('Não foi possível registrar a matrícula: '+erro+' Seus dados continuam salvos.')+(lg?'<br><a class="btn" href="#login">Entrar e continuar</a>':'');return}
+if(sb&&!saved){if(!ME&&/já tem conta|Confirme o e-mail/.test(erro)&&!V._temConta){V._temConta=1;draw()}rascGrava();m.textContent='Não foi possível registrar a matrícula: '+erro+' Seus dados continuam salvos.';return}
 V={};s=0;draw();if(saved){rascApagar();rascAviso();IS_ATLETA=true;route()}
 const wa=z?`<br><a class="btn" target="_blank" rel="noopener" href="https://wa.me/55${z}?text=${encodeURIComponent(msg)}">${saved?'Avisar o IDE pelo WhatsApp':'Enviar matrícula ao IDE pelo WhatsApp'}</a>`:'';
 if(saved)m.innerHTML=`Matrícula registrada. Protocolo <b>${proto}</b>. A comissão técnica vai analisar e aceitar ou recusar. Sua conta já foi criada: entre com o e-mail e a senha que você escolheu para acompanhar o status. Depois da aprovação, o atleta recebe um login e uma senha próprios.<br><a class="btn" href="#atleta">Abrir a área do atleta</a>${wa}`;
@@ -419,7 +420,7 @@ function logout(){_meP=null;_meU=undefined;if(sb)sb.auth.signOut();ME=null;PAPEL
 let _meP=null,_meU;
 function setMe(ses){const u=ses?ses.user:null,id=u?u.id:null;if(_meP&&_meU===id)return _meP;_meU=id;
 let p;p=_meP=(async()=>{await 0;let pa=null,at=false;if(u){const {data}=await sb.from('perfis').select('papel').eq('id',u.id).maybeSingle();pa=data?data.papel:'atleta';const r=await sb.from('matriculas').select('id').or('dono.eq.'+u.id+',atleta_user.eq.'+u.id).limit(1);at=!!(r.data&&r.data.length)}
-if(_meP!==p)return;ME=u;PAPEL=pa;IS_ATLETA=at;OK=!!ME;route()})();p.finally(()=>{if(_meP===p)_meP=null});return p}
+if(_meP!==p)return;ME=u;PAPEL=pa;IS_ATLETA=at;OK=!!ME;if(u&&u.email&&!STAFF.includes(pa))try{localStorage.setItem('ide_ja_entrou',u.email.toLowerCase())}catch(e){}route()})();p.finally(()=>{if(_meP===p)_meP=null});return p}
 async function initAuth(){if(!sb)return;const {data}=await sb.auth.getSession();await setMe(data.session);sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')RECOV=true;setTimeout(()=>setMe(ses),0)})}
 function docsForm(m){const ja=k=>k==='foto'?m.fotoPath:m.docs[k],gr=['Atleta','Pai','Mãe'];return `<details class="card" style="margin:8px 0" ${m.status==='Aguardando documentos'?'open':''}><summary><b>Enviar ou trocar documentos</b></summary>${(()=>{const f=faltas(m);return f.length?`<p class="note"><b>Ainda falta enviar:</b> ${f.map(esc).join(' · ')}</p>`:''})()}${gr.map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<div class="foto-campo"><span class="foto-l">${l}${ja(k)?' <span class="badge">enviado</span>':''}</span>${fotoBtns(`rd_${k}_${m.id}`)}</div>`).join('')).join('')}<div class="row"><button class="btn" onclick="reenviar('${m.id}')">Enviar</button></div><p class="note" id="rdm_${m.id}" role="status"></p></details>`}
 async function reenviar(id){const n=$('#rdm_'+id),{data:r}=await sb.from('matriculas').select('protocolo,status,foto_path,docs_paths').eq('id',id).single();if(!r){n.textContent='Não foi possível abrir a matrícula.';return}
@@ -591,13 +592,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 // Quem começou a matrícula continua de onde parou, sem preencher tudo de novo. Senhas nunca são guardadas.
 const RK='ide_rascunho_v1',R_DIAS=30;let _rt=null,R_IMG={},R_UP={},R_OK=null,R_DESDE=0;
 const IMGK=()=>F.flatMap(x=>x[1]).filter(x=>x[2]==='img').map(x=>x[0]);
-const temDados=v=>!!v&&Object.keys(v).some(k=>!['senha','senha2','email','_img'].includes(k)&&v[k]);
+const temDados=v=>!!v&&Object.keys(v).some(k=>!['senha','senha2','senhaE','email','_img','_temConta'].includes(k)&&v[k]);
 const rascEtapa=r=>Math.min((+r.s||0)+1,F.length)+' de '+F.length;
 function rascLocal(){try{const o=JSON.parse(localStorage.getItem(RK)||'null');if(!o||!o.V)return null;if(Date.now()-o.t>R_DIAS*864e5){localStorage.removeItem(RK);return null}return o}catch(e){return null}}
 async function rascServidor(){if(!sb||!ME)return null;try{const {data}=await sb.from('rascunhos_matricula').select('etapa,dados,atualizado').eq('dono',ME.id).maybeSingle();return data?{s:data.etapa,V:data.dados||{},t:Date.parse(data.atualizado),srv:1}:null}catch(e){return null}}
 async function rascInfo(){const a=rascLocal(),b=await rascServidor();return [a,b].filter(x=>x&&temDados(x.V)).sort((x,y)=>y.t-x.t)[0]||null}
 function rascSalvar(){clearTimeout(_rt);_rt=setTimeout(rascGrava,700)}
-async function rascGrava(){clearTimeout(_rt);if(!temDados(V))return;const d={...V};delete d.senha;delete d.senha2;const t=Date.now();
+async function rascGrava(){clearTimeout(_rt);if(!temDados(V))return;const d={...V};delete d.senha;delete d.senha2;delete d.senhaE;const t=Date.now();
 try{localStorage.setItem(RK,JSON.stringify({s,V:d,t}))}catch(e){try{const x={...d};IMGK().forEach(k=>delete x[k]);localStorage.setItem(RK,JSON.stringify({s,V:x,t,semImg:1}))}catch(e2){}}
 if(!sb||!ME)return;const uid=ME.id;
 for(const k of IMGK()){if(!V[k]||R_IMG[k]||R_UP[k])continue;R_UP[k]=1;try{const pa=`${uid}/rascunho-${k}.jpg`,{error}=await sb.storage.from('documentos').upload(pa,await toBlob(V[k]),{contentType:'image/jpeg',upsert:true});if(!error)R_IMG[k]=pa}catch(e){}delete R_UP[k]}
@@ -661,3 +662,9 @@ new MutationObserver(ms=>{const vistos=new Set();ms.forEach(m=>{let n=m.target.n
 // Os alertas do navegador viram uma faixa vermelha no topo, que some sozinha ou no ×
 window.alert=function(t){let d=$('#aviso-erro');if(!d){d=document.createElement('div');d.id='aviso-erro';d.setAttribute('role','alert');document.body.appendChild(d)}
 d.innerHTML=`<span>${esc(t)}</span><button type="button" aria-label="Fechar aviso">×</button>`;d.querySelector('button').onclick=()=>d.remove();clearTimeout(window._avT);window._avT=setTimeout(()=>{const x=$('#aviso-erro');if(x)x.remove()},12000)};
+
+// Último passo da matrícula sem login: quem já criou a senha só entra; quem não criou, cria (uma vez só)
+function acessoCard(){const em=esc(V.email||'(volte e informe o e-mail do responsável)');if(V._temConta===undefined){let u='';try{u=localStorage.getItem('ide_ja_entrou')||''}catch(e){}if(u&&V.email&&u===String(V.email).trim().toLowerCase())V._temConta=1}
+if(V._temConta)return `<div class="card acesso"><h3>Entre para enviar</h3><p class="note">Você já criou a sua senha. Digite a mesma senha do e-mail <b>${em}</b>: não precisa criar outra.</p><label>Sua senha<input type="password" autocomplete="current-password" oninput="V.senhaE=this.value"></label><p class="note"><a href="#login" onclick="want='matricula';setTimeout(()=>lmode('reset'),60)">Esqueci a senha</a> · <a href="#" onclick="V._temConta=0;draw();return false">Ainda não criei senha</a></p></div>`;
+return `<div class="card acesso"><h3>Crie o seu acesso</h3><p class="note">Seu login será o e-mail <b>${em}</b>. Com ele você acompanha a matrícula depois.</p><label>Senha (8 ou mais caracteres)<input type="password" autocomplete="new-password" oninput="V.senha=this.value"></label><label>Repita a senha<input type="password" autocomplete="new-password" oninput="V.senha2=this.value"></label><p class="note"><a href="#" onclick="V._temConta=1;draw();rascSalvar();return false">Já criei minha senha antes</a></p></div>`}
+async function dupMsg(){if(!ME||!V.cpf)return null;const du=await sb.from('matriculas').select('protocolo,status').eq('dono',ME.id).eq('cpf',V.cpf).not('status','in','(Recusada,Arquivada)').limit(1);return du.data&&du.data.length?'Já existe uma matrícula deste atleta nesta conta (protocolo '+du.data[0].protocolo+', '+du.data[0].status+'). Veja na Área do atleta.':null}
