@@ -105,3 +105,11 @@ nav{align-items:center}
 .mslem{margin:10px 0;border-color:var(--line)}.mslem.on{border:2px solid var(--acc)}
 .mst td{vertical-align:top}.msac{display:flex;flex-wrap:wrap;gap:6px}.btn.sm{padding:6px 10px;font-size:.85rem}
 .ms-pago{background:#d8f1e2;color:#14532d}.ms-enviado{background:#dbe8ff;color:#1e3a8a}.ms-pendente{background:var(--line);color:var(--ink)}.ms-atrasado{background:#fbd9da;color:#7f1d1d}.ms-isento{background:var(--line);color:var(--mut)}
+/* Área do atleta e rascunho da matrícula */
+.area-home{margin-top:18px}.ah{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.ah-tx{flex:1 1 380px}.ah-tx p{margin:0 0 6px}.ah .row{margin-top:0}
+.ah-m{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.badge.falta{background:var(--acc);color:#1b1500;font-weight:600}
+.pend-box{border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);padding:10px 14px;border-radius:8px;margin:10px 0}.pend-box ul{margin:6px 0 4px;padding-left:20px}.pend-box .note{margin:4px 0 0}
+.pend-box.ok{border-color:#2e9e5b;background:color-mix(in srgb,#2e9e5b 12%,transparent)}
+.at-topo{margin-bottom:12px}.at-m{margin-bottom:12px}
+.rasc{margin:0 0 12px;border-left:4px solid var(--acc)}.rasc p{margin:0 0 8px}
