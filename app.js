@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const STAFF=['admin','secretaria','financeiro','treinador','comunicacao'];
 let RECOV=/[#&]type=recovery/.test(location.hash),OK=false,want='inicio',ME=null,PAPEL=null,sb=null,IS_ATLETA=false;
 try{const C=window.IDE_CONFIG||{};if(C.SUPABASE_URL&&C.SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY,{auth:{storage:window.sessionStorage}})}catch(x){}
-function route(){let h=(location.hash||'#inicio').slice(1);if(RECOV)h='novasenha';if(['adm','atleta'].includes(h)&&!OK){want=h;h='login'}if(h==='adm'&&OK&&!STAFF.includes(PAPEL))h='inicio';if(h==='atleta'&&OK&&!IS_ATLETA)h='inicio';$('#nav-login').hidden=OK;$('#nav-sair').hidden=!OK;$('#nav a[href="#adm"]').hidden=!OK||!STAFF.includes(PAPEL);$('#nav a[href="#atleta"]').hidden=!OK||!IS_ATLETA;const v=document.getElementById('v-'+h)||$('#v-inicio');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v.id.slice(2)));document.querySelectorAll('#nav .ng').forEach(g=>{g.classList.toggle('on',!!g.querySelector('a.on'));g.open=false});scrollTo(0,0);if(h==='atleta')loadAt()}
+function route(){let h=(location.hash||'#inicio').slice(1);if(RECOV)h='novasenha';if(['adm','atleta'].includes(h)&&!OK){want=h;h='login'}if(h==='adm'&&OK&&!STAFF.includes(PAPEL))h='inicio';if(h==='atleta'&&OK&&!IS_ATLETA&&STAFF.includes(PAPEL))h='adm';$('#nav-login').hidden=OK;$('#nav-sair').hidden=!OK;$('#nav a[href="#adm"]').hidden=!OK||!STAFF.includes(PAPEL);$('#nav a[href="#atleta"]').hidden=!OK||(STAFF.includes(PAPEL)&&!IS_ATLETA);const v=document.getElementById('v-'+h)||$('#v-inicio');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v.id.slice(2)));document.querySelectorAll('#nav .ng').forEach(g=>{g.classList.toggle('on',!!g.querySelector('a.on'));g.open=false});scrollTo(0,0);if(h==='atleta')loadAt();if(h==='inicio')setTimeout(homeArea,0);if(h==='matricula')setTimeout(rascEntrar,0)}
 addEventListener('hashchange',route);route();
 // Matrícula
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,10 +33,10 @@ zap:v=>v.replace(/\D/g,'').slice(0,11).replace(/^(\d{2})(\d)/,'($1) $2').replace
 const maskOf=k=>/cpf$/i.test(k)?'cpf':k==='cep'?'cep':k==='zap'?'zap':null;
 const cpfOk=c=>{c=String(c).replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let d=0;for(let i=0;i<t;i++)d+=c[i]*(t+1-i);d=(d*10)%11%10;if(+c[t]!==d)return false}return true};
 const rz=(f,m,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)});
-async function pick(k,el){const f=el.files[0];if(!f)return;const n=$('#n_'+k);try{V[k]=await docRz(f,k.replace(/^d_/,''));n.innerHTML='<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada. Confira se está nítida.'}catch(e){n.textContent='Não foi possível ler essa imagem. Tente outra.'}}
+async function pick(k,el){const f=el.files[0];if(!f)return;const n=$('#n_'+k);try{V[k]=await docRz(f,k.replace(/^d_/,''));n.innerHTML='<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada. Confira se está nítida.';rascImg(k)}catch(e){n.textContent='Não foi possível ler essa imagem. Tente outra.'}}
 let _db;async function getDb(){if(_db)return _db;try{const c=window.claude&&await window.claude.use('db');if(c)_db=c}catch(e){}return _db}
 function draw(){if(ME&&!V.email&&F[s][1].some(x=>x[0]==='email'))V.email=ME.email||'';$('#st').innerHTML=F.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');
-let h=`<h3>Etapa ${s+1} de ${F.length}: ${F[s][0]}</h3>`;if(F[s][1].some(x=>/^d_/.test(x[0])))h+='<p class="note">Fotos nítidas, com o documento inteiro na imagem. Todos são opcionais agora: se não tiver em mãos, envie depois em Minha matrícula.</p>';
+let h=`<h3>Etapa ${s+1} de ${F.length}: ${F[s][0]}</h3>`;if(F[s][1].some(x=>/^d_/.test(x[0])))h+='<p class="note">Fotos nítidas, com o documento inteiro na imagem. Todos são opcionais agora: se não tiver em mãos, envie depois na Área do atleta.</p>';
 F[s][1].forEach(([k,l,t,o])=>{if(t==='chk')h+=`<label><input type="checkbox" style="width:auto" ${V[k]?'checked':''} onchange="V.${k}=this.checked"> ${l}</label>`;
 else if(t==='img')h+=`<label>${l}<input type="file" accept="image/*" onchange="pick('${k}',this)"></label><p class="note" id="n_${k}">${V[k]?'<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada.':''}</p>`;
 else if(t==='sel')h+=`<label>${l}<select onchange="V.${k}=this.value"><option value="">Selecione</option>${(k==='cat'?CATN:o).map(x=>`<option${V[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
@@ -51,7 +51,7 @@ if(V.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(V.email)){$('#fm').textContent='C
 $('#fm').textContent='';return true}
 function waMsg(proto){const g=k=>V[k]||'—';return `*Pré-matrícula IDE* ${proto}\nAtleta: ${g('nome')}\nSexo: ${g('sexo')}\nNascimento: ${fd(V.nasc)}\nRG: ${g('rg')} | CPF: ${g('cpf')} | CEP: ${g('cep')}\nResponsável: ${g('resp')} (${g('zap')}) ${V.email||''}\nPai: ${g('pai')} | RG ${g('paiRg')} | CPF ${g('paiCpf')}\nMãe: ${g('mae')} | RG ${g('maeRg')} | CPF ${g('maeCpf')}\nPosição: ${g('pos')} | Categoria: ${g('cat')} | Clube anterior: ${g('clube')}\nUso de imagem autorizado: ${V.c2?'sim':'não'}\n\nVou enviar em seguida as fotos: identidade do atleta (frente e verso), comprovante de residência, atestado de saúde, comprovante escolar e identidade dos pais.`}
 const toBlob=async d=>(await fetch(d)).blob();
-const JAEXISTE='Este e-mail já tem conta. Toque em Entrar, faça o login e envie a matrícula de novo.';
+const JAEXISTE='Este e-mail já tem conta. Entre com a sua senha: o que você preencheu fica salvo e você continua de onde parou.';
 async function criaConta(){let ok=false,msg='';try{const {data,error}=await sb.functions.invoke('criar-conta',{body:{email:V.email,senha:V.senha}});
 if(error){let j=null;try{j=await error.context.json()}catch(e){}if(j&&j.erro==='existe')throw new Error(JAEXISTE);if(j&&j.erro)throw new Error(j.erro);msg='fn'}else if(data&&data.ok)ok=true}catch(e){if(e.message!=='fn'&&e.message!==undefined&&!/Failed to send|fetch|not found|NOT_FOUND/i.test(e.message))throw e;msg='fn'}
 if(ok){const r=await sb.auth.signInWithPassword({email:V.email,password:V.senha});if(r.error)throw r.error;await setMe(r.data.session);return}
@@ -60,25 +60,25 @@ async function send(){const m=$('#fm');if(!sb){m.textContent=noSb;return}
 if(!ME){if(!V.email){m.textContent='Informe o e-mail do responsável (etapa Responsável): ele será o seu login.';return}
 if(!V.senha||V.senha.length<8){m.textContent='Crie uma senha de 8 ou mais caracteres.';return}
 if(V.senha!==V.senha2){m.textContent='As senhas não conferem.';return}}
-if(ME){const du=await sb.from('matriculas').select('protocolo,status').eq('dono',ME.id).eq('cpf',V.cpf).not('status','in','(Recusada,Arquivada)').limit(1);if(du.data&&du.data.length){m.textContent='Já existe uma matrícula deste atleta nesta conta (protocolo '+du.data[0].protocolo+', '+du.data[0].status+'). Veja em Minha matrícula.';return}}
+if(ME){const du=await sb.from('matriculas').select('protocolo,status').eq('dono',ME.id).eq('cpf',V.cpf).not('status','in','(Recusada,Arquivada)').limit(1);if(du.data&&du.data.length){m.textContent='Já existe uma matrícula deste atleta nesta conta (protocolo '+du.data[0].protocolo+', '+du.data[0].status+'). Veja na Área do atleta.';return}}
 m.textContent='Enviando…';
 const proto='IDE-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
 const msg=waMsg(proto),z=String(PAY.whats||'').replace(/\D/g,'');let saved=false,erro='';
 if(sb){try{
-if(!ME){await criaConta();if(!ME)throw new Error('Conta criada. Confirme o e-mail recebido, entre no site e envie a matrícula de novo.')}
+if(!ME){await criaConta();if(!ME)throw new Error('Conta criada. Confirme o e-mail recebido e depois entre no site: o que você preencheu fica salvo e você continua de onde parou.')}
 const uid=(await sb.auth.getUser()).data.user.id;
 const up=async(k,nome)=>{if(!V[k])return null;const pa=`${uid}/${proto}-${nome}.jpg`;const {error}=await sb.storage.from('documentos').upload(pa,await toBlob(V[k]),{contentType:'image/jpeg',upsert:true});if(error)throw error;return pa};
 const foto=await up('foto','foto'),dp={};for(const [k] of DOCS){const p=await up('d_'+k,docNome(k));if(p)dp[k]=p}
 const {error}=await sb.from('matriculas').insert({protocolo:proto,nome:V.nome,nascimento:V.nasc,rg:V.rg,cpf:V.cpf,cep:V.cep||null,responsavel:V.resp,whatsapp:V.zap,email:V.email||null,pai:{nome:V.pai||null,rg:V.paiRg||null,cpf:V.paiCpf||null},mae:{nome:V.mae||null,rg:V.maeRg||null,cpf:V.maeCpf||null},categoria:V.cat||null,sexo:V.sexo||null,posicao:V.pos||null,clube_anterior:V.clube||null,foto_path:foto,docs_paths:dp,consentimento:!!V.c1,uso_imagem:!!V.c2});
 if(error)throw error;saved=true}catch(e){erro=e.message||'erro desconhecido'}}
-if(sb&&!saved){m.textContent='Não foi possível registrar a matrícula: '+erro+' Seus dados continuam na tela.';return}
-V={};s=0;draw();if(saved){IS_ATLETA=true;route()}
+if(sb&&!saved){rascGrava();const lg=!ME&&/já tem conta|Confirme o e-mail/.test(erro);if(lg)want='matricula';m.innerHTML=esc('Não foi possível registrar a matrícula: '+erro+' Seus dados continuam salvos.')+(lg?'<br><a class="btn" href="#login">Entrar e continuar</a>':'');return}
+V={};s=0;draw();if(saved){rascApagar();rascAviso();IS_ATLETA=true;route()}
 const wa=z?`<br><a class="btn" target="_blank" rel="noopener" href="https://wa.me/55${z}?text=${encodeURIComponent(msg)}">${saved?'Avisar o IDE pelo WhatsApp':'Enviar matrícula ao IDE pelo WhatsApp'}</a>`:'';
-if(saved)m.innerHTML=`Matrícula registrada. Protocolo <b>${proto}</b>. A comissão técnica vai analisar e aceitar ou recusar. Sua conta já foi criada: entre com o e-mail e a senha que você escolheu para acompanhar o status. Depois da aprovação, o atleta recebe um login e uma senha próprios.<br><a class="btn" href="#atleta">Ver minha matrícula</a>${wa}`;
+if(saved)m.innerHTML=`Matrícula registrada. Protocolo <b>${proto}</b>. A comissão técnica vai analisar e aceitar ou recusar. Sua conta já foi criada: entre com o e-mail e a senha que você escolheu para acompanhar o status. Depois da aprovação, o atleta recebe um login e uma senha próprios.<br><a class="btn" href="#atleta">Abrir a área do atleta</a>${wa}`;
 else m.innerHTML=z?`Protocolo <b>${proto}</b>.${wa}<br>Toque no botão para mandar os dados e anexe as fotos na conversa. A matrícula só é validada após esse envio.`:`Protocolo <b>${proto}</b>. O WhatsApp do IDE ainda não foi cadastrado: avise a direção e envie este resumo:<div class="code">${esc(msg).replace(/\n/g,'<br>')}</div>`}
-$('#bp').onclick=()=>{s--;$('#fm').textContent='';draw()};
-$('#bn').onclick=()=>{if(!stepOk())return;if(s<F.length-1){s++;draw()}else send()};
-draw();
+$('#bp').onclick=()=>{s--;$('#fm').textContent='';draw();rascSalvar()};
+$('#bn').onclick=()=>{if(!stepOk())return;if(s<F.length-1){s++;draw();rascSalvar()}else send()};
+draw();$('#f').addEventListener('input',rascSalvar);$('#f').addEventListener('change',rascSalvar);
 // ADM
 const TXT=[['hero_titulo','Início: título principal'],['hero_sub','Início: subtítulo'],['impacto','Início: texto "Muito além do futebol"'],['treino_home','Início: card de treinos'],['clube_historia','O Clube: História'],['clube_missao','O Clube: Missão e valores'],['clube_contato','O Clube: Contato (WhatsApp, e-mail, endereço)'],['info_local','Treinos: local'],['info_horario','Treinos: horário'],['info_quinta','Treinos: quintas-feiras'],['info_nota','Treinos: observação'],['info_mensal','Mensalidades'],['info_unif','Uniformes'],['socio_intro','Seja sócio: introdução'],['socio_1_nome','Sócio 1: nome do plano'],['socio_1','Sócio 1: valor e benefícios'],['socio_2_nome','Sócio 2: nome do plano'],['socio_2','Sócio 2: valor e benefícios'],['socio_3_nome','Sócio 3: nome do plano'],['socio_3','Sócio 3: valor e benefícios']];
 const DEF={};document.querySelectorAll('[data-txt]').forEach(e=>DEF[e.dataset.txt]=e.textContent.trim());
@@ -393,7 +393,7 @@ const noSb='O Supabase ainda não está configurado (falta a chave em config.js)
 const LOGIN_DOMINIO='ide-atletas.com.br';const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v+'@'+LOGIN_DOMINIO};
 async function login2(e){e.preventDefault();if(!sb){lmsg(noSb);return false}
 const {data,error}=await sb.auth.signInWithPassword({email:toEmail($('#lu2').value),password:$('#lp2').value});
-if(error){lmsg('Login/e-mail ou senha incorretos.');return false}$('#lp2').value='';await setMe(data.session);const destino=want==='matricula'?'matricula':STAFF.includes(PAPEL)?'adm':IS_ATLETA?'atleta':'matricula';want='inicio';location.hash='#'+destino;route();return false}
+if(error){lmsg('Login/e-mail ou senha incorretos.');return false}$('#lp2').value='';await setMe(data.session);const destino=want==='matricula'?'matricula':want==='atleta'?'atleta':STAFF.includes(PAPEL)?'adm':'atleta';want='inicio';location.hash='#'+destino;route();return false}
 function lmode(m){['login','signup','reset'].forEach(k=>{$('#lm-'+k).hidden=k!==m});lmsg('');const f=$('#lm-'+m).querySelector('input');if(f)f.focus()}
 async function signup(e){if(e)e.preventDefault();if(!sb){lmsg(noSb);return false}const em=$('#su_e').value.trim().toLowerCase(),pw=$('#su_p').value;
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){lmsg('Informe um e-mail válido.');return false}
@@ -412,9 +412,13 @@ if(error&&error.code!=='23505'){lmsg('Não foi possível enviar o pedido agora. 
 $('#rs_n').value=$('#rs_e').value=$('#rs_z').value='';lmsg('Pedido enviado! A secretaria vai definir uma nova senha e avisar você pelo WhatsApp informado.');return false}
 async function novaSenha(e){e.preventDefault();const p=$('#ns_p').value,m=$('#ns_m');if(p.length<8){m.textContent='A senha precisa ter 8 ou mais caracteres.';return false}if(p!==$('#ns_p2').value){m.textContent='As senhas não conferem.';return false}
 m.textContent='Salvando…';const {error}=await sb.auth.updateUser({password:p});if(error){m.textContent='Não foi possível trocar: '+error.message;return false}
-RECOV=false;$('#ns_p').value=$('#ns_p2').value='';m.textContent='';const {data}=await sb.auth.getSession();await setMe(data.session);location.hash=STAFF.includes(PAPEL)?'#adm':IS_ATLETA?'#atleta':'#matricula';route();return false}
-function logout(){if(sb)sb.auth.signOut();ME=null;PAPEL=null;OK=false;IS_ATLETA=false;want='inicio';location.hash='#inicio';route()}
-async function setMe(ses){ME=ses?ses.user:null;PAPEL=null;IS_ATLETA=false;if(ME){const {data}=await sb.from('perfis').select('papel').eq('id',ME.id).maybeSingle();PAPEL=data?data.papel:'atleta';if(!STAFF.includes(PAPEL)){const r=await sb.from('matriculas').select('id').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).limit(1);IS_ATLETA=!!(r.data&&r.data.length)}}OK=!!ME;route()}
+RECOV=false;$('#ns_p').value=$('#ns_p2').value='';m.textContent='';const {data}=await sb.auth.getSession();await setMe(data.session);location.hash=STAFF.includes(PAPEL)?'#adm':'#atleta';route();return false}
+function logout(){_meP=null;_meU=undefined;if(sb)sb.auth.signOut();ME=null;PAPEL=null;OK=false;IS_ATLETA=false;want='inicio';location.hash='#inicio';route()}
+// Login: as chamadas repetidas (login + aviso do Supabase) esperam a mesma consulta e não apagam o perfil no meio do caminho
+let _meP=null,_meU;
+function setMe(ses){const u=ses?ses.user:null,id=u?u.id:null;if(_meP&&_meU===id)return _meP;_meU=id;
+let p;p=_meP=(async()=>{await 0;let pa=null,at=false;if(u){const {data}=await sb.from('perfis').select('papel').eq('id',u.id).maybeSingle();pa=data?data.papel:'atleta';const r=await sb.from('matriculas').select('id').or('dono.eq.'+u.id+',atleta_user.eq.'+u.id).limit(1);at=!!(r.data&&r.data.length)}
+if(_meP!==p)return;ME=u;PAPEL=pa;IS_ATLETA=at;OK=!!ME;route()})();p.finally(()=>{if(_meP===p)_meP=null});return p}
 async function initAuth(){if(!sb)return;const {data}=await sb.auth.getSession();await setMe(data.session);sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')RECOV=true;setTimeout(()=>setMe(ses),0)})}
 function docsForm(m){const ja=k=>k==='foto'?m.fotoPath:m.docs[k],gr=['Atleta','Pai','Mãe'];return `<details class="card" style="margin:8px 0" ${m.status==='Aguardando documentos'?'open':''}><summary><b>Enviar ou trocar documentos</b></summary>${(()=>{const f=faltas(m);return f.length?`<p class="note"><b>Ainda falta enviar:</b> ${f.map(esc).join(' · ')}</p>`:''})()}${gr.map(g=>DOCS_ALL.filter(d=>d[2]===g).map(([k,l])=>`<label>${l}${ja(k)?' <span class="badge">enviado</span>':''}<input type="file" accept="image/*" id="rd_${k}_${m.id}"></label>`).join('')).join('')}<div class="row"><button class="btn" onclick="reenviar('${m.id}')">Enviar</button></div><p class="note" id="rdm_${m.id}" role="status"></p></details>`}
 async function reenviar(id){const n=$('#rdm_'+id),{data:r}=await sb.from('matriculas').select('protocolo,status,foto_path,docs_paths').eq('id',id).single();if(!r){n.textContent='Não foi possível abrir a matrícula.';return}
@@ -425,12 +429,19 @@ const {error}=await sb.storage.from('documentos').upload(pa,await toBlob(d),{con
 if(!qt){n.textContent='Escolha pelo menos uma foto.';return}
 const up={foto_path:foto,docs_paths:docs,atualizado:new Date().toISOString()};if(r.status==='Aguardando documentos')up.status='Em análise';
 const {error}=await sb.from('matriculas').update(up).eq('id',id);if(error)throw error;n.textContent='Enviado! A comissão vai conferir.';setTimeout(loadAt,1200)}catch(e){n.textContent='Não foi possível enviar: '+(e.message||e)}}
-async function loadAt(){const el=$('#atbox');if(!sb||!ME){el.innerHTML='<div class="empty"><b>Entre para ver sua matrícula</b></div>';return}el.textContent='Carregando…';
+let AT_M={};
+async function loadAt(){const el=$('#atbox');if(!sb||!ME){el.innerHTML='<div class="empty"><b>Entre para ver a sua área</b></div>';return}el.textContent='Carregando…';
 const {data,error}=await sb.from('matriculas').select('*').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).order('criado',{ascending:false});
 if(error){el.innerHTML='<div class="empty"><b>Não foi possível carregar</b>Tente de novo em instantes.</div>';return}
-if(!data.length){el.innerHTML='<div class="empty"><b>Nenhuma matrícula nesta conta</b>Faça a pré-matrícula na aba Matrícula.</div>';return}
+const rc=await rascInfo(),em=String(ME.email||''),quem=em.endsWith('@'+LOGIN_DOMINIO)?em.split('@')[0]:em,resp=!data.length||data.some(r=>r.dono===ME.id);
+let h=`<div class="card at-topo"><p>Conectado como <b>${esc(quem)}</b></p>${rc?`<p><b>Matrícula começada</b> (etapa ${rascEtapa(rc)}). O que você já preencheu está salvo: continue de onde parou.</p>`:''}${resp?`<div class="row">${rc?'<a class="btn" href="#matricula">Continuar matrícula</a>':`<a class="btn${data.length?' alt':''}" href="#matricula">${data.length?'Matricular outro atleta':'Fazer matrícula'}</a>`}</div>`:''}</div>`;
+if(!data.length&&!rc)h+='<div class="empty" style="margin-top:12px"><b>Nenhuma matrícula nesta conta</b>Faça a pré-matrícula para começar.</div>';
 const MSG={'Recebida':'Recebemos a matrícula. A comissão técnica vai analisar. Volte aqui para acompanhar.','Em análise':'A comissão técnica está analisando a matrícula.','Aguardando documentos':'Faltam documentos. Envie abaixo a foto ou os documentos que faltam e a comissão vai conferir de novo.','Recusada':'A matrícula não foi aceita. Fale com o IDE para saber o motivo.','Arquivada':'Esta matrícula foi arquivada.','Aprovada':'Matrícula aprovada! Veja abaixo a carteirinha do atleta.'};
-let h='';for(const r of data){const m=mapM(r);m.foto=await sUrl(m.fotoPath);h+=`<div class="card" style="margin-bottom:12px"><p>Atleta <b>${esc(m.nome)}</b> · Protocolo <b>${esc(m.proto)}</b></p><p>Status: <span class="badge">${esc(m.status)}</span></p><p>${MSG[m.status]||''}</p>${r.dono===ME.id&&['Recebida','Em análise','Aguardando documentos'].includes(m.status)?docsForm(m):''}${m.status==='Aprovada'?(m.login?`<p class="note">Login do atleta: <b>${esc(m.login)}</b>. A senha foi entregue pela secretaria.</p>`:'')+cartH(m)+`<div id="ms_${m.id}"></div><div id="fq_${m.id}"></div>`:''}</div>`}el.innerHTML=h+'<p class="note">Treinos na Arena Ribamar, a partir das 18h50.</p>';data.filter(r=>r.status==='Aprovada').forEach(r=>{MSM[r.id]=mapM(r);meuMensal(r.id);minhaFreq(r.id)})}
+AT_M={};for(const r of data){const m=mapM(r);AT_M[m.id]=m;m.foto=await sUrl(m.fotoPath);const meu=r.dono===ME.id,pend=PENDST.includes(m.status)&&meu,fl=pend?[...pendDados(m),...faltas(m)]:[];
+h+=`<div class="card at-m"><p>Atleta <b>${esc(m.nome)}</b> · Protocolo <b>${esc(m.proto)}</b></p><p>Status: <span class="badge">${esc(m.status)}</span></p><p>${MSG[m.status]||''}</p>`
++(pend?(fl.length?`<div class="pend-box"><b>O que falta para concluir</b><ul>${fl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note">Complete aqui mesmo, abaixo. Não precisa refazer a matrícula.</p></div>`:'<div class="pend-box ok"><b>Tudo enviado.</b> Agora é só aguardar a análise da comissão técnica.</div>')+dadosForm(m)+docsForm(m):'')
++(m.status==='Aprovada'?(m.login?`<p class="note">Login do atleta: <b>${esc(m.login)}</b>. A senha foi entregue pela secretaria.</p>`:'')+cartH(m)+(meu?dadosForm(m):'')+`<div id="ms_${m.id}"></div><div id="fq_${m.id}"></div>`:'')+'</div>'}
+el.innerHTML=h+'<p class="note">Treinos na Arena Ribamar, a partir das 18h50.</p>';data.filter(r=>r.status==='Aprovada').forEach(r=>{MSM[r.id]=mapM(r);meuMensal(r.id);minhaFreq(r.id)})}
 document.querySelector('.gal').onclick=e=>{const b=e.target.closest('.gi');if(!b)return;const i=b.querySelector('img');$('#lbi').src=i.src;$('#lbi').alt=i.alt;$('#lb').showModal()};$('#lbx').onclick=()=>$('#lb').close();$('#lb').onclick=e=>{if(e.target.id==='lb')e.target.close()};
 renderPay();
 initAuth();pubLoad();payFetch();
@@ -441,7 +452,7 @@ const PENDST=['Recebida','Em análise','Aguardando documentos'];
 function faltas(m){const d=m.docs||{},l=[];if(!m.fotoPath)l.push('Foto do atleta');
 DOCS.forEach(([k,n,g])=>{if(d[k])return;if((k==='rg_f'||k==='rg_v')&&d.cert)return;if(g==='Pai'&&!m.pai)return;if(g==='Mãe'&&!m.mae)return;l.push(n)});return l}
 function cobrTxt(m){const f=faltas(m),n=String(m.resp||'').trim().split(/\s+/)[0];
-return `Olá${n?', '+n:''}! Aqui é o Instituto DF e Entorno.\nA matrícula de ${m.nome} (protocolo ${m.proto}) está pendente`+(f.length?`. Ainda falta enviar:\n${f.map(x=>'• '+x).join('\n')}`:' e precisamos que você confira e reenvie os documentos.')+`\n\nVocê pode enviar pelo site, em Minha matrícula > Enviar ou trocar documentos: ${location.origin+location.pathname}#atleta\nSe preferir, responda esta mensagem com as fotos. Obrigado!`}
+return `Olá${n?', '+n:''}! Aqui é o Instituto DF e Entorno.\nA matrícula de ${m.nome} (protocolo ${m.proto}) está pendente`+(f.length?`. Ainda falta enviar:\n${f.map(x=>'• '+x).join('\n')}`:' e precisamos que você confira e reenvie os documentos.')+``+(pendDados(m).length?`\n\nDados para completar:\n${pendDados(m).map(x=>'• '+x).join('\n')}`:'')+`\n\nVocê não precisa refazer a matrícula. Complete pelo site, na Área do atleta:\n${location.origin+location.pathname}#atleta\nEntre com ${m.email&&!/@ide-atletas\.com\.br$/i.test(m.email)?'o e-mail '+m.email:'o e-mail usado na matrícula'} e a senha criada na matrícula. Esqueceu a senha? Toque em Entrar > Esqueci a senha.\nSe preferir, responda esta mensagem com as fotos. Obrigado!`}
 function cobrH(m,sf){sf=sf||'';if(!PENDST.includes(m.status))return'';const z=dig(m.zap),f=faltas(m);if(!f.length&&m.status!=='Aguardando documentos')return'';
 return `<div class="card cobr"><p><b>${f.length?'Faltando na matrícula':'Matrícula com pendência'}</b></p>${f.length?`<p class="note">${f.map(esc).join(' · ')}</p>`:''}<label for="cb${sf}_${m.id}">Mensagem para o responsável (pode editar)</label><textarea id="cb${sf}_${m.id}" rows="8">${esc(cobrTxt(m))}</textarea><div class="row">${z?`<button class="btn" type="button" onclick="cobrar('${esc(m.id)}','${sf}')">Enviar no WhatsApp</button>`:'<p class="note">Sem WhatsApp do responsável cadastrado. Use Editar dados para incluir.</p>'}</div></div>`}
 function cobrar(id,sf){const m=MAT.find(x=>x.id===id),t=$('#cb'+(sf||'')+'_'+id);if(!m||!t)return;window.open('https://wa.me/55'+dig(m.zap)+'?text='+encodeURIComponent(t.value),'_blank','noopener')}
@@ -518,7 +529,7 @@ function compNome(c){const [y,m]=String(c).split('-');return MESES[+m-1]+'/'+y}
 function primeiroUtil(c){const d=new Date(c.slice(0,7)+'-01T12:00:00');while(d.getDay()===0||d.getDay()===6||FERIADOS.includes(d.toISOString().slice(5,10)))d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)}
 function msSt(x){if(x.status==='pago')return['pago','Pago'];if(x.status==='isento')return['isento','Isento'];if(x.status==='enviado')return['enviado','Comprovante enviado'];return x.vencimento<hojeISO()?['atrasado','Atrasado']:['pendente','Em aberto']}
 function msMsg(x){const n=String(x.resp||'').trim().split(/\s+/)[0],at=msSt(x)[0]==='atrasado';
-return `Olá${n?', '+n:''}! Aqui é o Instituto DF e Entorno.\n`+(at?`A contribuição mensal de ${compNome(x.competencia)} do atleta ${x.nome} (${brl(Number(x.valor))}) venceu em ${fd(x.vencimento)} e ainda está em aberto.`:`Lembrete da contribuição mensal de ${compNome(x.competencia)} do atleta ${x.nome}: ${brl(Number(x.valor))}, com vencimento até ${fd(x.vencimento)}.`)+`\nPague pelo Pix no site e envie o comprovante em Minha matrícula: ${location.origin+location.pathname}#atleta\nSe já pagou, é só enviar o comprovante por lá. Obrigado!`}
+return `Olá${n?', '+n:''}! Aqui é o Instituto DF e Entorno.\n`+(at?`A contribuição mensal de ${compNome(x.competencia)} do atleta ${x.nome} (${brl(Number(x.valor))}) venceu em ${fd(x.vencimento)} e ainda está em aberto.`:`Lembrete da contribuição mensal de ${compNome(x.competencia)} do atleta ${x.nome}: ${brl(Number(x.valor))}, com vencimento até ${fd(x.vencimento)}.`)+`\nPague pelo Pix no site e envie o comprovante na Área do atleta: ${location.origin+location.pathname}#atleta\nSe já pagou, é só enviar o comprovante por lá. Obrigado!`}
 async function msLoad(){const el=$('#msx');if(!el||!sb)return;if(!MS.comp)MS.comp=compAtual();
 if(MS.comp===compAtual())await sb.rpc('gerar_mensalidades',{p_comp:MS.comp});
 const {data,error}=await sb.from('mensalidades').select('*,matriculas(nome,categoria,responsavel,whatsapp)').eq('competencia',MS.comp);
@@ -574,3 +585,62 @@ function meuRecibo(mid,id){const m=MSM[mid]||{},x=(m.ms||[]).find(y=>y.id===id);
 document.addEventListener('click',e=>{document.querySelectorAll('#nav .ng[open]').forEach(g=>{if(!g.contains(e.target)||e.target.closest('.gm a'))g.open=false})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('#nav .ng[open]').forEach(g=>g.open=false)});
 
+
+// Rascunho da matrícula: guarda a etapa e o que já foi preenchido, neste aparelho e (com login) na conta.
+// Quem começou a matrícula continua de onde parou, sem preencher tudo de novo. Senhas nunca são guardadas.
+const RK='ide_rascunho_v1',R_DIAS=30;let _rt=null,R_IMG={},R_UP={},R_OK=null,R_DESDE=0;
+const IMGK=()=>F.flatMap(x=>x[1]).filter(x=>x[2]==='img').map(x=>x[0]);
+const temDados=v=>!!v&&Object.keys(v).some(k=>!['senha','senha2','email','_img'].includes(k)&&v[k]);
+const rascEtapa=r=>Math.min((+r.s||0)+1,F.length)+' de '+F.length;
+function rascLocal(){try{const o=JSON.parse(localStorage.getItem(RK)||'null');if(!o||!o.V)return null;if(Date.now()-o.t>R_DIAS*864e5){localStorage.removeItem(RK);return null}return o}catch(e){return null}}
+async function rascServidor(){if(!sb||!ME)return null;try{const {data}=await sb.from('rascunhos_matricula').select('etapa,dados,atualizado').eq('dono',ME.id).maybeSingle();return data?{s:data.etapa,V:data.dados||{},t:Date.parse(data.atualizado),srv:1}:null}catch(e){return null}}
+async function rascInfo(){const a=rascLocal(),b=await rascServidor();return [a,b].filter(x=>x&&temDados(x.V)).sort((x,y)=>y.t-x.t)[0]||null}
+function rascSalvar(){clearTimeout(_rt);_rt=setTimeout(rascGrava,700)}
+async function rascGrava(){clearTimeout(_rt);if(!temDados(V))return;const d={...V};delete d.senha;delete d.senha2;const t=Date.now();
+try{localStorage.setItem(RK,JSON.stringify({s,V:d,t}))}catch(e){try{const x={...d};IMGK().forEach(k=>delete x[k]);localStorage.setItem(RK,JSON.stringify({s,V:x,t,semImg:1}))}catch(e2){}}
+if(!sb||!ME)return;const uid=ME.id;
+for(const k of IMGK()){if(!V[k]||R_IMG[k]||R_UP[k])continue;R_UP[k]=1;try{const pa=`${uid}/rascunho-${k}.jpg`,{error}=await sb.storage.from('documentos').upload(pa,await toBlob(V[k]),{contentType:'image/jpeg',upsert:true});if(!error)R_IMG[k]=pa}catch(e){}delete R_UP[k]}
+const x={...d};IMGK().forEach(k=>delete x[k]);x._img=R_IMG;try{await sb.from('rascunhos_matricula').upsert({dono:uid,etapa:s,dados:x,atualizado:new Date(t).toISOString()},{onConflict:'dono'})}catch(e){}}
+function rascImg(k){delete R_IMG[k];rascSalvar()}
+async function rascApagar(){clearTimeout(_rt);R_IMG={};R_DESDE=0;try{localStorage.removeItem(RK)}catch(e){}
+if(sb&&ME){try{await sb.from('rascunhos_matricula').delete().eq('dono',ME.id)}catch(e){}try{await sb.storage.from('documentos').remove(IMGK().map(k=>`${ME.id}/rascunho-${k}.jpg`))}catch(e){}}}
+async function rascEntrar(){const quem=ME?ME.id:'anon';if(R_OK===quem||temDados(V)){if(ME&&temDados(V))rascSalvar();rascAviso();return}R_OK=quem;const r=await rascInfo();if(!r||temDados(V)){rascAviso();return}
+const v={...r.V},im=v._img||{};delete v._img;R_IMG={...im};
+for(const [k,pa] of Object.entries(im)){if(v[k])continue;try{const {data}=await sb.storage.from('documentos').download(pa);if(data)v[k]=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(data)})}catch(e){}}
+if(temDados(V))return;V=v;s=Math.min(Math.max(+r.s||0,0),F.length-1);R_DESDE=r.t;draw();rascAviso();if(ME&&!r.srv)rascSalvar()}
+function rascAviso(){const e=$('#rasc');if(!e)return;if(!R_DESDE||!temDados(V)){e.hidden=true;e.innerHTML='';return}e.hidden=false;
+e.innerHTML=`<p><b>Você está continuando de onde parou.</b> O que já tinha preenchido foi recuperado (salvo em ${new Date(R_DESDE).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}). Para conferir as etapas anteriores, toque em Voltar.</p><button class="btn alt" type="button" onclick="rascZerar()">Começar do zero</button>`}
+async function rascZerar(){if(!confirm('Apagar o que já foi preenchido e começar a matrícula do zero?'))return;await rascApagar();V={};s=0;$('#fm').textContent='';draw();rascAviso()}
+
+// Área do atleta na página inicial: entrada para quem já fez a matrícula e resumo para quem está conectado
+function pendDados(m){const l=[];[['cep','CEP'],['email','E-mail do responsável'],['sexo','Sexo do atleta'],['pos','Posição'],['cat','Categoria']].forEach(([k,n])=>{if(!m[k])l.push(n)});
+if(!m.pai&&!m.mae)l.push('Nome do pai ou da mãe');if(m.pai&&!m.paiCpf)l.push('CPF do pai');if(m.mae&&!m.maeCpf)l.push('CPF da mãe');return l}
+async function homeArea(){const el=$('#ah-box');if(!el)return;const r=await rascInfo(),pos=r?rascEtapa(r):'',hb=$('#hero-mat');if(hb)hb.textContent=r?'Continuar matrícula':'Fazer matrícula';
+const cont=c=>r?`<a class="btn${c?' alt':''}" href="#matricula">Continuar matrícula (etapa ${pos})</a>`:'';
+if(!OK){el.innerHTML=`<div class="card ah"><div class="ah-tx"><p><b>Já fez a matrícula?</b> Entre com o e-mail e a senha criados na matrícula. Na Área do atleta você acompanha a análise, envia os documentos que faltam, completa os dados e, depois da aprovação, vê a carteirinha, a mensalidade e a frequência.</p>${r?`<p class="note">Tem uma matrícula começada neste aparelho. Continue de onde parou, sem preencher tudo de novo.</p>`:''}</div><div class="row">${cont()}<a class="btn${r?' alt':''}" href="#atleta">Entrar na Área do atleta</a></div></div>`;return}
+if(STAFF.includes(PAPEL)&&!IS_ATLETA){el.innerHTML='<div class="card ah"><p>Você entrou com uma conta da equipe.</p><div class="row"><a class="btn" href="#adm">Abrir Painel ADM</a></div></div>';return}
+const {data}=await sb.from('matriculas').select('*').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).order('criado',{ascending:false});
+const ls=(data||[]).map(mapM).map(m=>{const n=PENDST.includes(m.status)&&m.dono===ME.id?faltas(m).length+pendDados(m).length:0;return `<div class="ah-m"><b>${esc(m.nome)}</b><span class="badge">${esc(m.status)}</span>${n?`<span class="badge falta">${n} ${n>1?'itens faltando':'item faltando'}</span>`:''}</div>`}).join('');
+el.innerHTML=`<div class="card"><p>Olá! Este é o resumo da sua conta.</p>${ls||'<p class="note">Nenhuma matrícula enviada ainda.</p>'}<div class="row"><a class="btn" href="#atleta">Abrir a Área do atleta</a>${r?cont(1):ls?'':'<a class="btn alt" href="#matricula">Fazer matrícula</a>'}</div></div>`}
+
+// Área do atleta: o responsável completa e corrige os dados (em análise: tudo; aprovada: só o contato)
+const AEF_A=[['resp','Nome do responsável'],['zap','WhatsApp com DDD','tel'],['email','E-mail','email'],['cep','CEP']];
+function dadosForm(m){const ap=m.status==='Aprovada',fs=ap?AEF_A:MEF,pk=new Set(),pd=pendDados(m);
+if(!ap){['cep','email','sexo','pos','cat'].forEach(k=>{if(!m[k])pk.add(k)});if(!m.pai&&!m.mae){pk.add('pai');pk.add('mae')}if(m.pai&&!m.paiCpf)pk.add('paiCpf');if(m.mae&&!m.maeCpf)pk.add('maeCpf')}
+const fal=k=>pk.has(k)?' <span class="badge falta">falta</span>':'';
+return `<details class="card" style="margin:8px 0" ${!ap&&pd.length?'open':''}><summary><b>${ap?'Atualizar contato':'Completar ou corrigir dados'}</b></summary>${ap?'<p class="note">Os demais dados do atleta só a secretaria altera.</p>':'<p class="note">Preencha o que falta e confira o resto. Ao salvar, a secretaria vê os dados novos.</p>'}${fs.map(([k,l,t,o])=>{const id=`ad_${k}_${m.id}`,v=m[k]||'';
+if(k==='cat'&&CATN.length){const op=CATN.includes(v)||!v?CATN:[v,...CATN];return `<label>Categoria${fal(k)}<select id="${id}"><option value="">Selecione</option>${op.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`}
+if(t==='sel')return `<label>${l}${fal(k)}<select id="${id}"><option value="">Selecione</option>${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
+const mk=maskOf(k);return `<label>${l}${fal(k)}<input id="${id}" type="${t||'text'}" ${mk?`inputmode="numeric" autocomplete="off" oninput="this.value=MASK.${mk}(this.value)"`:''} value="${esc(v)}"></label>`}).join('')}
+<label><input type="checkbox" style="width:auto" id="ad_c2_${m.id}" ${m.c2?'checked':''}> Autorizo o uso de imagem do atleta (opcional).</label><div class="row"><button class="btn" type="button" onclick="meusDados('${m.id}')">Salvar dados</button></div><p class="note" id="adn_${m.id}" role="status"></p></details>`}
+async function meusDados(id){const m=AT_M[id],n=$('#adn_'+id);if(!m||!n)return;const g=k=>{const e=$('#ad_'+k+'_'+id);return e?e.value.trim():''},nv=x=>x||null,ap=m.status==='Aprovada';
+if(!ap&&(!g('nome')||!g('nasc'))){n.textContent='Preencha o nome e a data de nascimento do atleta.';return}
+if(!g('zap')||!/^\d{10,11}$/.test(g('zap').replace(/\D/g,''))){n.textContent='WhatsApp: informe DDD e número.';return}
+if(g('email')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('email'))){n.textContent='Confira o e-mail.';return}
+if(g('cep')&&g('cep').replace(/\D/g,'').length!==8){n.textContent='O CEP precisa ter 8 números.';return}
+if(!ap)for(const k of ['cpf','paiCpf','maeCpf'])if(g(k)&&!cpfOk(g(k))){n.textContent='CPF inválido: '+(k==='cpf'?'do atleta':k==='paiCpf'?'do pai':'da mãe')+'.';return}
+const row=ap?{responsavel:nv(g('resp')),whatsapp:nv(g('zap')),email:nv(g('email')),cep:nv(g('cep'))}:{nome:g('nome'),nascimento:g('nasc'),rg:nv(g('rg')),cpf:nv(g('cpf')),cep:nv(g('cep')),responsavel:nv(g('resp')),whatsapp:nv(g('zap')),email:nv(g('email')),pai:{nome:nv(g('pai')),rg:nv(g('paiRg')),cpf:nv(g('paiCpf'))},mae:{nome:nv(g('mae')),rg:nv(g('maeRg')),cpf:nv(g('maeCpf'))},posicao:nv(g('pos')),categoria:nv(g('cat')),sexo:nv(g('sexo')),clube_anterior:nv(g('clube'))};
+row.uso_imagem=!!($('#ad_c2_'+id)||{}).checked;row.atualizado=new Date().toISOString();n.textContent='Salvando…';
+const {data,error}=await sb.from('matriculas').update(row).eq('id',id).select('id');
+if(error||!data||!data.length){n.textContent='Não foi possível salvar'+(error?': '+error.message:'.')+' Se o problema continuar, fale com a secretaria.';return}
+n.textContent='Dados salvos!';setTimeout(loadAt,1200)}
