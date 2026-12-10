@@ -1,9 +1,11 @@
 const $=s=>document.querySelector(s);
+const TERMO=`<p>Para participar do projeto social no Instituto DF e Entorno Esporte e Cidadania (I.D.E.), atletas e responsáveis precisam seguir as normas descritas a seguir:</p><ol class="termo-lista"><li>A inscrição só será aceita mediante apresentação da ficha de cadastro preenchida e assinada pelo responsável, junto com atestado médico comunicando que o aluno está apto ao esporte e declaração escolar;</li><li>O I.D.E. será o representante legal do atleta, autorizando a participar das atividades do projeto, podendo realizar os atos e procedimentos necessários para sua participação, inclusive em situações de emergência, sempre em nome e no interesse do atleta;</li><li>É proibida a atividade esportiva sem o mínimo exigido pelo I.D.E.;</li><li>É indispensável que o atleta (aluno) esteja estudando;</li><li>A frequência do aluno é controlada pelo I.D.E., mas fica a cargo do responsável pelo aluno zelar pela frequência do atleta nos treinamentos, e é obrigatório que o aluno esteja uniformizado;</li><li>É de responsabilidade dos responsáveis acompanhar os atletas nos treinos;</li><li><b>Objetos pessoais.</b> O I.D.E. não se responsabiliza por bens materiais. O atleta deverá zelar por seus pertences e evitar levar objetos de valor aos treinamentos. Considerando que as atividades são realizadas em espaço público e de livre circulação, o I.D.E. não oferece guarda ou serviço de vigilância de objetos pessoais, não se responsabilizando por perdas, esquecimentos ou extravios ocorridos sem participação ou responsabilidade legal do Instituto;</li><li><b>Segurança e acidentes.</b> O responsável declara estar ciente de que a prática esportiva envolve riscos inerentes, podendo ocorrer situações como lesões, contusões, machucados e torções, entre outros decorrentes da prática dos esportes oferecidos pelo Instituto. O I.D.E. compromete-se a adotar medidas razoáveis de prevenção, segurança e orientação durante as atividades, prestar os primeiros socorros dentro da capacidade de sua equipe e acionar os serviços de emergência quando necessário, comunicando o responsável;</li><li>É obrigatório o uso de boa conduta tanto dos atletas como dos pais para com a equipe de coordenação e também com os demais atletas do I.D.E. O não cumprimento das normas poderá resultar no desligamento das atividades;</li><li>Uso de imagem: o uso de imagens do atleta para fins de divulgação do projeto depende da autorização do responsável, marcada à parte (autorizo ou não autorizo).</li></ol><p>Ao aceitar este termo, o responsável solicita a inscrição do atleta no Instituto DF e Entorno Esporte e Cidadania (I.D.E.) e declara que leu e concorda com todas as informações acima.</p>`;
 const STAFF=['admin','secretaria','financeiro','treinador','comunicacao'];
 const CELULAR=matchMedia('(pointer:coarse)').matches,FS={};
+let QZ={mats:[],mat:null,partida:null,perg:[],i:0,total:0,acertos:0,t0:0,tm:null,trava:false};
 let RECOV=/[#&]type=recovery/.test(location.hash),OK=false,want='inicio',ME=null,PAPEL=null,sb=null,IS_ATLETA=false;
 try{const C=window.IDE_CONFIG||{};if(C.SUPABASE_URL&&C.SUPABASE_KEY&&window.supabase)sb=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY,{auth:{storage:window.sessionStorage}})}catch(x){}
-function route(){let h=(location.hash||'#inicio').slice(1);if(RECOV)h='novasenha';if(['adm','atleta'].includes(h)&&!OK){want=h;h='login'}if(h==='adm'&&OK&&!STAFF.includes(PAPEL))h='inicio';if(h==='atleta'&&OK&&!IS_ATLETA&&STAFF.includes(PAPEL))h='adm';$('#nav-login').hidden=OK;$('#nav-sair').hidden=!OK;$('#nav a[href="#adm"]').hidden=!OK||!STAFF.includes(PAPEL);$('#nav a[href="#atleta"]').hidden=!OK||(STAFF.includes(PAPEL)&&!IS_ATLETA);const v=document.getElementById('v-'+h)||$('#v-inicio');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v.id.slice(2)));document.querySelectorAll('#nav .ng').forEach(g=>{g.classList.toggle('on',!!g.querySelector('a.on'));g.open=false});scrollTo(0,0);if(h==='atleta')loadAt();if(h==='inicio')setTimeout(homeArea,0);if(h==='matricula')setTimeout(rascEntrar,0)}
+function route(){let h=(location.hash||'#inicio').slice(1);if(RECOV)h='novasenha';if(['adm','atleta','quiz'].includes(h)&&!OK){want=h;h='login'}if(h==='adm'&&OK&&!STAFF.includes(PAPEL))h='inicio';if(h==='atleta'&&OK&&!IS_ATLETA&&STAFF.includes(PAPEL))h='adm';$('#nav-login').hidden=OK;$('#nav-sair').hidden=!OK;$('#nav a[href="#adm"]').hidden=!OK||!STAFF.includes(PAPEL);$('#nav a[href="#atleta"]').hidden=!OK||(STAFF.includes(PAPEL)&&!IS_ATLETA);{const qn=$('#nav a[href="#quiz"]');if(qn)qn.hidden=!OK||!(IS_ATLETA||STAFF.includes(PAPEL))}const v=document.getElementById('v-'+h)||$('#v-inicio');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v.id.slice(2)));document.querySelectorAll('#nav .ng').forEach(g=>{g.classList.toggle('on',!!g.querySelector('a.on'));g.open=false});scrollTo(0,0);if(h==='atleta')loadAt();if(h==='quiz')qzLoad();else clearTimeout(QZ.tm);if(h==='inicio')setTimeout(homeArea,0);if(h==='matricula')setTimeout(rascEntrar,0)}
 addEventListener('hashchange',route);route();
 // Matrícula
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,9 +22,9 @@ const F=[['Dados do atleta',[['nome','Nome completo'],['nasc','Data de nasciment
 ['Informações esportivas',[['pos','Posição'],['clube','Clube anterior (se houver)'],['cat','Categoria desejada','sel',[]]]],
 ['Documentos do atleta',DOCS.filter(d=>d[2]==='Atleta').map(d=>['d_'+d[0],d[1],'img'])],
 ['Documentos dos pais (só a identidade)',DOCS.filter(d=>d[2]!=='Atleta').map(d=>['d_'+d[0],d[1],'img'])],
-['Consentimentos',[['c1','Li a <a href="#privacidade" target="_blank">Política de privacidade</a> e autorizo o tratamento dos dados do atleta (LGPD).','chk'],['c2','Autorizo o uso de imagem do atleta (opcional).','chk']]],
+['Consentimentos',[['c1','Li a <a href="#privacidade" target="_blank">Política de privacidade</a> e autorizo o tratamento dos dados do atleta (LGPD).','chk'],['c3','Li e aceito o <a href="#regulamento" target="_blank">Termo de compromisso do I.D.E.</a> (normas do projeto, objetos pessoais, segurança e acidentes).','chk'],['c2','Autorizo o uso de imagem do atleta para fins de divulgação do projeto (opcional).','chk']]],
 ['Confirmação',[]]];
-const REQ={sexo:'o sexo do atleta',foto:'a foto do atleta',nome:'nome do atleta',nasc:'data de nascimento',rg:'RG',cpf:'CPF',resp:'nome do responsável',zap:'WhatsApp',c1:'o consentimento LGPD'};
+const REQ={sexo:'o sexo do atleta',foto:'a foto do atleta',nome:'nome do atleta',nasc:'data de nascimento',rg:'RG',cpf:'CPF',resp:'nome do responsável',zap:'WhatsApp',c1:'o consentimento LGPD',c3:'o aceite do Termo de compromisso'};
 let s=0,V={},CATN=[];
 // CSV para Excel pt-BR (; e BOM). Células que começam com = + - @ ganham ' para não virarem fórmula.
 function csv(nome,cols,rows){const q=v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
@@ -37,7 +39,7 @@ const rz=(f,m,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{c
 async function pick(k,el){const f=el.files[0];if(!f)return;const n=$('#n_'+k);try{V[k]=await docRz(f,k.replace(/^d_/,''));n.innerHTML='<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada. Confira se está nítida.';rascImg(k)}catch(e){n.textContent='Não foi possível ler essa imagem. Tente outra.'}}
 let _db;async function getDb(){if(_db)return _db;try{const c=window.claude&&await window.claude.use('db');if(c)_db=c}catch(e){}return _db}
 function draw(){if(ME&&!V.email&&F[s][1].some(x=>x[0]==='email'))V.email=ME.email||'';$('#st').innerHTML=F.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');
-let h=`<h3>Etapa ${s+1} de ${F.length}: ${F[s][0]}</h3>`;if(F[s][1].some(x=>/^d_/.test(x[0])))h+='<p class="note">Fotos nítidas, com o documento inteiro na imagem. Todos são opcionais agora: se não tiver em mãos, envie depois na Área do atleta.</p>';
+let h=`<h3>Etapa ${s+1} de ${F.length}: ${F[s][0]}</h3>`;if(F[s][0]==='Consentimentos')h+=`<div class="termo-box" tabindex="0" aria-label="Termo de compromisso do I.D.E."><h4>Termo de compromisso do I.D.E.</h4>${TERMO}</div>`;if(F[s][1].some(x=>/^d_/.test(x[0])))h+='<p class="note">Fotos nítidas, com o documento inteiro na imagem. Todos são opcionais agora: se não tiver em mãos, envie depois na Área do atleta.</p>';
 F[s][1].forEach(([k,l,t,o])=>{if(t==='chk')h+=`<label><input type="checkbox" style="width:auto" ${V[k]?'checked':''} onchange="V.${k}=this.checked"> ${l}</label>`;
 else if(t==='img')h+=`<div class="foto-campo"><span class="foto-l">${l}</span>${fotoBtns('fi_'+k,`pick('${k}',this)`)}</div><p class="note" id="n_${k}">${V[k]?'<img class="dp" src="'+V[k]+'" alt="Pré-visualização">Imagem anexada.':''}</p>`;
 else if(t==='sel')h+=`<label>${l}<select onchange="V.${k}=this.value"><option value="">Selecione</option>${(k==='cat'?CATN:o).map(x=>`<option${V[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`;
@@ -50,7 +52,7 @@ if(V.zap&&!/^\d{10,11}$/.test(V.zap.replace(/\D/g,''))){$('#fm').textContent='Wh
 if(V.cep&&V.cep.replace(/\D/g,'').length!==8){$('#fm').textContent='O CEP precisa ter 8 números.';return false}
 if(V.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(V.email)){$('#fm').textContent='Confira o e-mail.';return false}
 $('#fm').textContent='';return true}
-function waMsg(proto){const g=k=>V[k]||'—';return `*Pré-matrícula IDE* ${proto}\nAtleta: ${g('nome')}\nSexo: ${g('sexo')}\nNascimento: ${fd(V.nasc)}\nRG: ${g('rg')} | CPF: ${g('cpf')} | CEP: ${g('cep')}\nResponsável: ${g('resp')} (${g('zap')}) ${V.email||''}\nPai: ${g('pai')} | RG ${g('paiRg')} | CPF ${g('paiCpf')}\nMãe: ${g('mae')} | RG ${g('maeRg')} | CPF ${g('maeCpf')}\nPosição: ${g('pos')} | Categoria: ${g('cat')} | Clube anterior: ${g('clube')}\nUso de imagem autorizado: ${V.c2?'sim':'não'}\n\nVou enviar em seguida as fotos: identidade do atleta (frente e verso), comprovante de residência, atestado de saúde, comprovante escolar e identidade dos pais.`}
+function waMsg(proto){const g=k=>V[k]||'—';return `*Pré-matrícula IDE* ${proto}\nAtleta: ${g('nome')}\nSexo: ${g('sexo')}\nNascimento: ${fd(V.nasc)}\nRG: ${g('rg')} | CPF: ${g('cpf')} | CEP: ${g('cep')}\nResponsável: ${g('resp')} (${g('zap')}) ${V.email||''}\nPai: ${g('pai')} | RG ${g('paiRg')} | CPF ${g('paiCpf')}\nMãe: ${g('mae')} | RG ${g('maeRg')} | CPF ${g('maeCpf')}\nPosição: ${g('pos')} | Categoria: ${g('cat')} | Clube anterior: ${g('clube')}\nUso de imagem autorizado: ${V.c2?'sim':'não'}\nTermo de compromisso aceito: ${V.c3?'sim':'não'}\n\nVou enviar em seguida as fotos: identidade do atleta (frente e verso), comprovante de residência, atestado de saúde, comprovante escolar e identidade dos pais.`}
 const toBlob=async d=>(await fetch(d)).blob();
 const JAEXISTE='Este e-mail já tem conta. Entre com a sua senha: o que você preencheu fica salvo e você continua de onde parou.';
 async function criaConta(){let ok=false,msg='';try{const {data,error}=await sb.functions.invoke('criar-conta',{body:{email:V.email,senha:V.senha}});
@@ -71,7 +73,7 @@ if(!ME){await criaConta();if(!ME){V._temConta=1;throw new Error('Conta criada. C
 const uid=(await sb.auth.getUser()).data.user.id;
 const up=async(k,nome)=>{if(!V[k])return null;const pa=`${uid}/${proto}-${nome}.jpg`;const {error}=await sb.storage.from('documentos').upload(pa,await toBlob(V[k]),{contentType:'image/jpeg',upsert:true});if(error)throw error;return pa};
 const foto=await up('foto','foto'),dp={};for(const [k] of DOCS){const p=await up('d_'+k,docNome(k));if(p)dp[k]=p}
-const {error}=await sb.from('matriculas').insert({protocolo:proto,nome:V.nome,nascimento:V.nasc,rg:V.rg,cpf:V.cpf,cep:V.cep||null,responsavel:V.resp,whatsapp:V.zap,email:V.email||null,pai:{nome:V.pai||null,rg:V.paiRg||null,cpf:V.paiCpf||null},mae:{nome:V.mae||null,rg:V.maeRg||null,cpf:V.maeCpf||null},categoria:V.cat||null,sexo:V.sexo||null,posicao:V.pos||null,clube_anterior:V.clube||null,foto_path:foto,docs_paths:dp,consentimento:!!V.c1,uso_imagem:!!V.c2});
+const {error}=await sb.from('matriculas').insert({protocolo:proto,nome:V.nome,nascimento:V.nasc,rg:V.rg,cpf:V.cpf,cep:V.cep||null,responsavel:V.resp,whatsapp:V.zap,email:V.email||null,pai:{nome:V.pai||null,rg:V.paiRg||null,cpf:V.paiCpf||null},mae:{nome:V.mae||null,rg:V.maeRg||null,cpf:V.maeCpf||null},categoria:V.cat||null,sexo:V.sexo||null,posicao:V.pos||null,clube_anterior:V.clube||null,foto_path:foto,docs_paths:dp,consentimento:!!V.c1,uso_imagem:!!V.c2,aceite_termo:V.c3?new Date().toISOString():null});
 if(error)throw error;saved=true}catch(e){erro=e.message||'erro desconhecido'}}
 if(sb&&!saved){if(!ME&&/já tem conta|Confirme o e-mail/.test(erro)&&!V._temConta){V._temConta=1;draw()}rascGrava();m.textContent='Não foi possível registrar a matrícula: '+erro+' Seus dados continuam salvos.';return}
 V={};s=0;draw();if(saved){rascApagar();rascAviso();IS_ATLETA=true;route()}
@@ -395,7 +397,7 @@ const noSb='O Supabase ainda não está configurado (falta a chave em config.js)
 const LOGIN_DOMINIO='ide-atletas.com.br';const toEmail=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v+'@'+LOGIN_DOMINIO};
 async function login2(e){e.preventDefault();if(!sb){lmsg(noSb);return false}
 const {data,error}=await sb.auth.signInWithPassword({email:toEmail($('#lu2').value),password:$('#lp2').value});
-if(error){lmsg('Login/e-mail ou senha incorretos.');return false}$('#lp2').value='';await setMe(data.session);const destino=want==='matricula'?'matricula':want==='atleta'?'atleta':STAFF.includes(PAPEL)?'adm':'atleta';want='inicio';location.hash='#'+destino;route();return false}
+if(error){lmsg('Login/e-mail ou senha incorretos.');return false}$('#lp2').value='';await setMe(data.session);const destino=want==='matricula'?'matricula':want==='atleta'?'atleta':want==='quiz'?'quiz':STAFF.includes(PAPEL)?'adm':'atleta';want='inicio';location.hash='#'+destino;route();return false}
 function lmode(m){['login','signup','reset'].forEach(k=>{$('#lm-'+k).hidden=k!==m});lmsg('');const f=$('#lm-'+m).querySelector('input');if(f)f.focus()}
 async function signup(e){if(e)e.preventDefault();if(!sb){lmsg(noSb);return false}const em=$('#su_e').value.trim().toLowerCase(),pw=$('#su_p').value;
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){lmsg('Informe um e-mail válido.');return false}
@@ -436,12 +438,12 @@ async function loadAt(){const el=$('#atbox');if(!sb||!ME){el.innerHTML='<div cla
 const {data,error}=await sb.from('matriculas').select('*').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).order('criado',{ascending:false});
 if(error){el.innerHTML='<div class="empty"><b>Não foi possível carregar</b>Tente de novo em instantes.</div>';return}
 const rc=await rascInfo(),em=String(ME.email||''),quem=em.endsWith('@'+LOGIN_DOMINIO)?em.split('@')[0]:em,resp=!data.length||data.some(r=>r.dono===ME.id);
-let h=`<div class="card at-topo"><p>Conectado como <b>${esc(quem)}</b></p>${rc?`<p><b>Matrícula começada</b> (etapa ${rascEtapa(rc)}). O que você já preencheu está salvo: continue de onde parou.</p>`:''}${resp?`<div class="row">${rc?'<a class="btn" href="#matricula">Continuar matrícula</a>':`<a class="btn${data.length?' alt':''}" href="#matricula">${data.length?'Matricular outro atleta':'Fazer matrícula'}</a>`}</div>`:''}</div>`;
+let h=`<div class="card at-topo"><p>Conectado como <b>${esc(quem)}</b></p>${data.some(r=>r.status==='Aprovada')?'<p>🏆 <a href="#quiz"><b>Jogue o Quiz do IDE</b></a> e dispute o ranking com os outros atletas.</p>':''}${rc?`<p><b>Matrícula começada</b> (etapa ${rascEtapa(rc)}). O que você já preencheu está salvo: continue de onde parou.</p>`:''}${resp?`<div class="row">${rc?'<a class="btn" href="#matricula">Continuar matrícula</a>':`<a class="btn${data.length?' alt':''}" href="#matricula">${data.length?'Matricular outro atleta':'Fazer matrícula'}</a>`}</div>`:''}</div>`;
 if(!data.length&&!rc)h+='<div class="empty" style="margin-top:12px"><b>Nenhuma matrícula nesta conta</b>Faça a pré-matrícula para começar.</div>';
 const MSG={'Recebida':'Recebemos a matrícula. A comissão técnica vai analisar. Volte aqui para acompanhar.','Em análise':'A comissão técnica está analisando a matrícula.','Aguardando documentos':'Faltam documentos. Envie abaixo a foto ou os documentos que faltam e a comissão vai conferir de novo.','Recusada':'A matrícula não foi aceita. Fale com o IDE para saber o motivo.','Arquivada':'Esta matrícula foi arquivada.','Aprovada':'Matrícula aprovada! Veja abaixo a carteirinha do atleta.'};
 AT_M={};for(const r of data){const m=mapM(r);AT_M[m.id]=m;m.foto=await sUrl(m.fotoPath);const meu=r.dono===ME.id,pend=PENDST.includes(m.status)&&meu,fl=pend?[...pendDados(m),...faltas(m)]:[];
 h+=`<div class="card at-m"><p>Atleta <b>${esc(m.nome)}</b> · Protocolo <b>${esc(m.proto)}</b></p><p>Status: <span class="badge">${esc(m.status)}</span></p><p>${MSG[m.status]||''}</p>`
-+(pend?(fl.length?`<div class="pend-box"><b>O que falta para concluir</b><ul>${fl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note">Complete aqui mesmo, abaixo. Não precisa refazer a matrícula.</p></div>`:'<div class="pend-box ok"><b>Tudo enviado.</b> Agora é só aguardar a análise da comissão técnica.</div>')+dadosForm(m)+docsForm(m):'')
++(meu&&!r.aceite_termo&&!['Recusada','Arquivada'].includes(m.status)?termoAceite(m.id):'')+(pend?(fl.length?`<div class="pend-box"><b>O que falta para concluir</b><ul>${fl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="note">Complete aqui mesmo, abaixo. Não precisa refazer a matrícula.</p></div>`:'<div class="pend-box ok"><b>Tudo enviado.</b> Agora é só aguardar a análise da comissão técnica.</div>')+dadosForm(m)+docsForm(m):'')
 +(m.status==='Aprovada'?(m.login?`<p class="note">Login do atleta: <b>${esc(m.login)}</b>. A senha foi entregue pela secretaria.</p>`:'')+cartH(m)+(meu?dadosForm(m):'')+`<div id="ms_${m.id}"></div><div id="fq_${m.id}"></div>`:'')+'</div>'}
 el.innerHTML=h+'<p class="note">Treinos na Arena Ribamar, a partir das 18h50.</p>';data.filter(r=>r.status==='Aprovada').forEach(r=>{MSM[r.id]=mapM(r);meuMensal(r.id);minhaFreq(r.id)})}
 document.querySelector('.gal').onclick=e=>{const b=e.target.closest('.gi');if(!b)return;const i=b.querySelector('img');$('#lbi').src=i.src;$('#lbi').alt=i.alt;$('#lb').showModal()};$('#lbx').onclick=()=>$('#lb').close();$('#lb').onclick=e=>{if(e.target.id==='lb')e.target.close()};
@@ -462,57 +464,74 @@ function cobrar(id,sf){const m=MAT.find(x=>x.id===id),t=$('#cb'+(sf||'')+'_'+id)
 // Chamada: o treinador escolhe a categoria e a data e marca cada atleta (só treinador e admin).
 // Frequência = presenças ÷ (presenças + faltas). A falta justificada não conta contra o atleta.
 const PRES={presente:['P','Presente'],falta:['F','Falta'],justificada:['J','Justificada']};
-let CH={cat:'',data:'',per:'mes',atl:[],marc:{},id:null,lista:[],rows:[]};
+let CH={cat:'',data:'',per:'mes',atl:[],marc:{},id:null,lista:[],rows:[],todos:[],freq:{},prom:null};
 function hojeISO(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
 function freqPct(p,f){return p+f?Math.round(p*100/(p+f)):null}
 function freqCor(v){return v==null?'':v>=75?'ok':v>=50?'med':'baixo'}
 function chDe(per){const d=new Date();if(per==='mes')d.setDate(1);else if(per==='3m')d.setMonth(d.getMonth()-3);else if(per==='ano'){d.setMonth(0);d.setDate(1)}else return null;d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+const nCat=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const SEMCAT='Sem categoria';
+// Junta as duas fontes de atletas: a aba Atletas (categoria escolhida pela equipe) e as matrículas aprovadas (categoria da ficha)
 async function chLoad(){const el=$('#cx');if(!el)return;if(!sb||!ME){el.innerHTML='<div class="empty"><b>Entre para fazer a chamada</b></div>';return}
 if(!['admin','treinador'].includes(PAPEL)){el.innerHTML='<div class="empty"><b>Sem acesso</b>Só o treinador e o administrador fazem a chamada.</div>';return}
-const [c,m]=await Promise.all([sb.from('categorias').select('nome'),sb.from('matriculas').select('categoria').eq('status','Aprovada')]);
-const K={},qt={};[...(c.data||[]).map(x=>x.nome),...(m.data||[]).map(x=>x.categoria)].filter(Boolean).forEach(x=>{x=String(x).trim();const k=x.toLowerCase();if(!K[k])K[k]=x});
-(m.data||[]).forEach(x=>{const k=String(x.categoria||'').trim().toLowerCase();if(k)qt[k]=(qt[k]||0)+1});
-const cats=ordCat(Object.values(K).map(nome=>({nome}))).map(x=>x.nome);
-if(!CH.data)CH.data=hojeISO();if(!cats.includes(CH.cat))CH.cat=cats.find(x=>qt[x.toLowerCase()])||cats[0]||'';
-if(!cats.length){el.innerHTML='<div class="empty"><b>Nenhuma categoria</b>Cadastre as categorias e aprove matrículas para fazer a chamada.</div>';return}
-el.innerHTML=`<div class="card"><p class="note" style="margin-top:0">Escolha a categoria e a data. Aparecem todos os atletas com matrícula aprovada nessa categoria.</p><div class="grid"><label>Categoria<select id="ch_cat" onchange="CH.cat=this.value;chOpen()">${cats.map(x=>`<option value="${esc(x)}"${x===CH.cat?' selected':''}>${esc(x)} (${qt[x.toLowerCase()]||0})</option>`).join('')}</select></label><label>Data do treino<input id="ch_dt" type="date" value="${CH.data}" max="${hojeISO()}" onchange="if(this.value){CH.data=this.value;chOpen()}"></label></div></div><div id="chf" style="margin-top:12px"></div><div id="chs" style="margin-top:16px"></div><div id="chh" style="margin-top:16px"></div>`;chOpen()}
+el.innerHTML='<p class="note">Carregando atletas…</p>';
+const [c,m,a]=await Promise.all([sb.from('categorias').select('nome'),sb.from('matriculas').select('id,nome,categoria').eq('status','Aprovada'),sb.from('atletas').select('id,nome_publico,matricula_id,categorias(nome)')]);
+if(m.error){el.innerHTML='<div class="empty"><b>Não foi possível carregar os atletas</b>'+esc(m.error.message)+'</div>';return}
+const P=new Map();(m.data||[]).forEach(x=>P.set(x.id,{key:x.id,mat:x.id,atl:null,nome:x.nome,cat:String(x.categoria||'').trim()}));
+(a.data||[]).forEach(x=>{const cn=String((x.categorias&&x.categorias.nome)||'').trim();if(x.matricula_id&&P.has(x.matricula_id)){const p=P.get(x.matricula_id);p.atl=x.id;if(cn)p.cat=cn}
+else if(x.matricula_id)P.set(x.matricula_id,{key:x.matricula_id,mat:x.matricula_id,atl:x.id,nome:x.nome_publico,cat:cn});else P.set('a:'+x.id,{key:'a:'+x.id,mat:null,atl:x.id,nome:x.nome_publico,cat:cn})});
+CH.todos=[...P.values()];const K={},qt={};
+(c.data||[]).forEach(x=>{const k=nCat(x.nome);if(k&&!K[k])K[k]=String(x.nome).trim()});
+CH.todos.forEach(p=>{const k=nCat(p.cat);if(!k){qt._sem=(qt._sem||0)+1;return}if(!K[k])K[k]=p.cat;p.cat=K[k];qt[k]=(qt[k]||0)+1});
+const cats=ordCat(Object.values(K).map(nome=>({nome}))).map(x=>x.nome);if(qt._sem)cats.push(SEMCAT);
+if(!CH.data)CH.data=hojeISO();if(!cats.includes(CH.cat))CH.cat=cats.find(x=>qt[nCat(x)])||cats[0]||'';
+if(!cats.length){el.innerHTML='<div class="empty"><b>Nenhum atleta ainda</b>Aprove matrículas ou cadastre atletas na aba Atletas para fazer a chamada.</div>';return}
+const nq=x=>x===SEMCAT?qt._sem:(qt[nCat(x)]||0);
+el.innerHTML=`<div class="card"><p class="note" style="margin-top:0">Escolha a categoria e a data. Aparecem os atletas da aba Atletas e das matrículas aprovadas nessa categoria. <b>Cada marcação é salva na hora.</b></p><div class="grid"><label>Categoria<select id="ch_cat" onchange="CH.cat=this.value;chOpen()">${cats.map(x=>`<option value="${esc(x)}"${x===CH.cat?' selected':''}>${esc(x)} (${nq(x)} atleta${nq(x)===1?'':'s'})</option>`).join('')}</select></label><label>Data do treino<input id="ch_dt" type="date" value="${CH.data}" max="${hojeISO()}" onchange="if(this.value){CH.data=this.value;chOpen()}"></label></div>${qt._sem?`<p class="note">${qt._sem} atleta(s) estão sem categoria. Escolha "${SEMCAT}" para fazer a chamada deles, ou defina a categoria na aba Atletas.</p>`:''}</div><div id="chf" style="margin-top:12px"></div><div id="chs" style="margin-top:16px"></div><div id="chh" style="margin-top:16px"></div>`;chOpen()}
 async function chOpen(){const b=$('#chf');if(!b)return;b.innerHTML='<p class="note">Carregando…</p>';
-const [a,c]=await Promise.all([sb.from('matriculas').select('id,nome').eq('status','Aprovada').ilike('categoria',CH.cat).order('nome'),sb.from('chamadas').select('id,data').eq('categoria',CH.cat).order('data',{ascending:false})]);
-if(a.error||c.error){const e=(a.error||c.error).message;b.innerHTML='<div class="empty"><b>Não foi possível abrir a chamada</b>'+esc(e)+'<br>Se for a primeira vez, rode o arquivo supabase/sql/25-chamada.sql no Supabase.</div>';$('#chs').innerHTML='';$('#chh').innerHTML='';return}
-CH.atl=a.data;CH.lista=c.data;const ex=c.data.find(x=>x.data===CH.data);CH.id=ex?ex.id:null;CH.marc={};
-if(CH.id){const p=await sb.from('presencas').select('matricula_id,status').eq('chamada_id',CH.id);(p.data||[]).forEach(x=>CH.marc[x.matricula_id]=x.status)}
-chRender();chHist();chStats()}
+CH.atl=CH.todos.filter(p=>CH.cat===SEMCAT?!nCat(p.cat):nCat(p.cat)===nCat(CH.cat)).sort((x,y)=>String(x.nome).localeCompare(y.nome,'pt-BR'));
+const c=await sb.from('chamadas').select('id,data').eq('categoria',CH.cat).order('data',{ascending:false});
+if(c.error){b.innerHTML='<div class="empty"><b>Não foi possível abrir a chamada</b>'+esc(c.error.message)+'</div>';$('#chs').innerHTML='';$('#chh').innerHTML='';return}
+CH.lista=c.data;const ex=c.data.find(x=>x.data===CH.data);CH.id=ex?ex.id:null;CH.marc={};CH.prom=null;
+if(CH.id){const p=await sb.from('presencas').select('matricula_id,atleta_id,status').eq('chamada_id',CH.id);(p.data||[]).forEach(x=>{const k=x.matricula_id||('a:'+x.atleta_id);CH.marc[k]=x.status})}
+await chFreq();chRender();chHist();chStats()}
+// frequência de cada atleta em todos os treinos com chamada (no período escolhido), mesmo se mudou de categoria
+async function chFreq(){CH.freq={};const de=chDe(CH.per),mats=CH.atl.filter(p=>p.mat).map(p=>p.mat),atls=CH.atl.filter(p=>!p.mat).map(p=>p.atl);
+const q=(col,ids)=>{if(!ids.length)return Promise.resolve({data:[]});let r=sb.from('presencas').select('matricula_id,atleta_id,status,chamadas!inner(data)').in(col,ids);if(de)r=r.gte('chamadas.data',de);return r};
+const [x,y]=await Promise.all([q('matricula_id',mats),q('atleta_id',atls)]);
+[...(x.data||[]),...(y.data||[])].forEach(r=>{const k=r.matricula_id||('a:'+r.atleta_id),f=CH.freq[k]||(CH.freq[k]={p:0,f:0,j:0});f[r.status==='presente'?'p':r.status==='falta'?'f':'j']++})}
+function chPc(k){const f=CH.freq[k];return f?freqPct(f.p,f.f):null}
 function chRender(msg){const b=$('#chf');if(!b)return;
-if(!CH.atl.length){b.innerHTML=`<div class="empty"><b>Nenhum atleta aprovado em ${esc(CH.cat)}</b>A lista vem das matrículas aprovadas com esta categoria.</div>`;return}
-const n=k=>CH.atl.filter(x=>CH.marc[x.id]===k).length,sem=CH.atl.filter(x=>!CH.marc[x.id]).length;
-b.innerHTML=`<div class="card"><div class="row" style="margin:0 0 6px;align-items:center;justify-content:space-between"><h3 style="margin:0">Chamada · ${esc(CH.cat)} · ${fd(CH.data)}</h3>${CH.id?'<span class="badge">já salva: dá para corrigir</span>':''}</div>
+if(!CH.atl.length){b.innerHTML=`<div class="empty"><b>Nenhum atleta em ${esc(CH.cat)}</b>Defina a categoria dos atletas na aba Atletas ou na matrícula.</div>`;return}
+const n=k=>CH.atl.filter(x=>CH.marc[x.key]===k).length,sem=CH.atl.filter(x=>!CH.marc[x.key]).length;
+b.innerHTML=`<div class="card"><div class="row" style="margin:0 0 6px;align-items:center;justify-content:space-between"><h3 style="margin:0">Chamada · ${esc(CH.cat)} · ${fd(CH.data)}</h3>${CH.id?'<span class="badge">salva</span>':''}</div>
 <p class="note">${CH.atl.length} atleta(s) · ${n('presente')} presente(s) · ${n('falta')} falta(s) · ${n('justificada')} justificada(s)${sem?` · <b>${sem} sem marcação</b>`:''}</p>
 <div class="row" style="margin:6px 0 10px"><button class="btn alt" type="button" onclick="chTodos()">Marcar todos presentes</button></div>
-<div class="chl">${CH.atl.map(x=>`<div class="chr"><span class="chn">${esc(x.nome)}</span><span class="seg" role="group" aria-label="Presença de ${esc(x.nome)}">${Object.entries(PRES).map(([k,[s,l]])=>`<button type="button" class="${k}${CH.marc[x.id]===k?' on':''}" aria-pressed="${CH.marc[x.id]===k}" title="${l}" onclick="chMark('${x.id}','${k}')">${s}<span> ${l}</span></button>`).join('')}</span></div>`).join('')}</div>
-<div class="row"><button class="btn" type="button" onclick="chSave()">Salvar chamada</button>${CH.id?'<button class="btn alt" type="button" onclick="chDel()">Apagar esta chamada</button>':''}</div><p class="note" id="chm" role="status">${esc(msg||'')}</p></div>`}
-function chMark(id,k){CH.marc[id]=k;chRender()}
-function chTodos(){CH.atl.forEach(x=>{if(!CH.marc[x.id])CH.marc[x.id]='presente'});chRender()}
-async function chSave(){const m=$('#chm'),sem=CH.atl.filter(x=>!CH.marc[x.id]);
-if(sem.length){m.textContent='Marque todos antes de salvar. Sem marcação: '+sem.map(x=>x.nome).join(', ')+'.';return}
-m.textContent='Salvando…';
-const c=await sb.from('chamadas').upsert({categoria:CH.cat,data:CH.data,feita_por:ME.id,atualizado:new Date().toISOString()},{onConflict:'categoria,data'}).select('id').single();
-if(c.error){m.textContent='Não foi possível salvar: '+c.error.message;return}
-const id=c.data.id,{error}=await sb.from('presencas').upsert(CH.atl.map(x=>({chamada_id:id,matricula_id:x.id,status:CH.marc[x.id]})),{onConflict:'chamada_id,matricula_id'});
-if(error){m.textContent='Não foi possível salvar as presenças: '+error.message;return}
-CH.id=id;if(!CH.lista.some(x=>x.id===id)){CH.lista.push({id,data:CH.data});CH.lista.sort((p,q)=>q.data.localeCompare(p.data))}
-chRender('Chamada salva.');chHist();chStats()}
+<div class="chl">${CH.atl.map(x=>{const pc=chPc(x.key);return `<div class="chr"><span class="chn">${esc(x.nome)}${pc==null?'':` <small class="fq ${freqCor(pc)}" title="Frequência no período">${pc}%</small>`}</span><span class="seg" role="group" aria-label="Presença de ${esc(x.nome)}">${Object.entries(PRES).map(([k,[s,l]])=>`<button type="button" class="${k}${CH.marc[x.key]===k?' on':''}" aria-pressed="${CH.marc[x.key]===k}" title="${l}" onclick="chMark('${x.key}','${k}')">${s}<span> ${l}</span></button>`).join('')}</span></div>`}).join('')}</div>
+${CH.id?'<div class="row"><button class="btn alt" type="button" onclick="chDel()">Apagar esta chamada</button></div>':''}<p class="note" id="chm" role="status">${esc(msg||'')}</p></div>`}
+// cria a chamada do dia (uma vez só) e devolve o id
+function chGarante(){if(CH.id)return Promise.resolve(CH.id);if(!CH.prom)CH.prom=(async()=>{const c=await sb.from('chamadas').upsert({categoria:CH.cat,data:CH.data,feita_por:ME.id,atualizado:new Date().toISOString()},{onConflict:'categoria,data'}).select('id').single();
+if(c.error){CH.prom=null;throw c.error}CH.id=c.data.id;if(!CH.lista.some(x=>x.id===CH.id)){CH.lista.push({id:CH.id,data:CH.data});CH.lista.sort((p,q)=>q.data.localeCompare(p.data))}chHist();return CH.id})();return CH.prom}
+async function chGrava(keys){const id=await chGarante(),ps=keys.map(k=>CH.atl.find(x=>x.key===k)).filter(Boolean);
+const rm=ps.filter(p=>p.mat).map(p=>({chamada_id:id,matricula_id:p.mat,status:CH.marc[p.key]})),ra=ps.filter(p=>!p.mat).map(p=>({chamada_id:id,atleta_id:p.atl,status:CH.marc[p.key]}));
+const rs=await Promise.all([rm.length?sb.from('presencas').upsert(rm,{onConflict:'chamada_id,matricula_id'}):{},ra.length?sb.from('presencas').upsert(ra,{onConflict:'chamada_id,atleta_id'}):{}]);
+const e=rs.find(r=>r&&r.error);if(e)throw e.error;
+await sb.from('chamadas').update({atualizado:new Date().toISOString()}).eq('id',id)}
+let _chT=null;
+async function chMark(key,k){const ant=CH.marc[key];CH.marc[key]=k;chRender('Salvando…');
+try{await chGrava([key]);chRender('Salvo ✓');clearTimeout(_chT);_chT=setTimeout(async()=>{await chFreq();chRender('Salvo ✓');chStats()},800)}
+catch(e){if(ant)CH.marc[key]=ant;else delete CH.marc[key];chRender('Não foi possível salvar: '+(e.message||e))}}
+async function chTodos(){const ks=CH.atl.filter(x=>!CH.marc[x.key]).map(x=>x.key);if(!ks.length)return;ks.forEach(k=>CH.marc[k]='presente');chRender('Salvando…');
+try{await chGrava(ks);await chFreq();chRender('Salvo ✓');chStats()}catch(e){ks.forEach(k=>delete CH.marc[k]);chRender('Não foi possível salvar: '+(e.message||e))}}
 async function chDel(){if(!CH.id||!confirm('Apagar a chamada de '+CH.cat+' do dia '+fd(CH.data)+'? As presenças desse dia saem da frequência.'))return;
 const {error}=await sb.from('chamadas').delete().eq('id',CH.id);if(error){$('#chm').textContent='Não foi possível apagar: '+error.message;return}chOpen()}
 function chHist(){const h=$('#chh');if(!h)return;h.innerHTML=CH.lista.length?`<div class="card"><h3>Chamadas feitas · ${esc(CH.cat)}</h3><p class="note">Toque em uma data para ver ou corrigir.</p><div class="row" style="margin-top:6px">${CH.lista.slice(0,30).map(x=>`<button type="button" class="badge chd${x.data===CH.data?' on':''}" onclick="chDia('${x.data}')">${fd(x.data)}</button>`).join('')}</div></div>`:''}
 function chDia(d){CH.data=d;const i=$('#ch_dt');if(i)i.value=d;chOpen()}
-async function chStats(){const s=$('#chs');if(!s)return;if(!CH.atl.length){s.innerHTML='';return}const de=chDe(CH.per);let q=sb.from('chamadas').select('id',{count:'exact',head:true}).eq('categoria',CH.cat);if(de)q=q.gte('data',de);
-const [r,c]=await Promise.all([sb.rpc('frequencia',{p_categoria:CH.cat,p_de:de,p_ate:null}),q]);
-if(r.error){s.innerHTML='<div class="empty"><b>Frequência indisponível</b>'+esc(r.error.message)+'</div>';return}
-const F={};(r.data||[]).forEach(x=>F[x.matricula_id]=x);
-CH.rows=CH.atl.map(a=>{const x=F[a.id]||{presentes:0,faltas:0,justificadas:0};return{nome:a.nome,p:x.presentes,f:x.faltas,j:x.justificadas,pc:freqPct(x.presentes,x.faltas)}});
-s.innerHTML=`<div class="card"><div class="row" style="margin:0 0 8px;align-items:end;justify-content:space-between"><h3 style="margin:0">Frequência · ${esc(CH.cat)}</h3><label style="margin:0">Período<select onchange="CH.per=this.value;chStats()">${[['mes','Este mês'],['3m','Últimos 3 meses'],['ano','Este ano'],['tudo','Tudo']].map(([k,l])=>`<option value="${k}"${CH.per===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
-<p class="note">${c.count||0} treino(s) com chamada no período. Frequência = presenças ÷ (presenças + faltas). A falta justificada não baixa a frequência.</p>
-${CH.rows.length?`<div class="scroll"><table class="freq"><tr><th>Atleta</th><th title="Presenças">P</th><th title="Faltas">F</th><th title="Faltas justificadas">J</th><th>Frequência</th></tr>${CH.rows.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.p}</td><td>${x.f}</td><td>${x.j}</td><td class="nw">${x.pc==null?'<span class="note">sem chamadas</span>':`<span class="fb ${freqCor(x.pc)}"><i style="width:${x.pc}%"></i></span><b>${x.pc}%</b>`}</td></tr>`).join('')}</table></div><div class="row"><button class="btn alt" type="button" onclick="chCsv()">Exportar planilha</button></div>`:''}</div>`}
+async function chStats(){const s=$('#chs');if(!s)return;if(!CH.atl.length){s.innerHTML='';return}const de=chDe(CH.per);let q=sb.from('chamadas').select('id',{count:'exact',head:true}).eq('categoria',CH.cat);if(de)q=q.gte('data',de);const c=await q;
+CH.rows=CH.atl.map(a=>{const x=CH.freq[a.key]||{p:0,f:0,j:0};return{nome:a.nome,p:x.p,f:x.f,j:x.j,pc:freqPct(x.p,x.f)}});
+s.innerHTML=`<div class="card"><div class="row" style="margin:0 0 8px;align-items:end;justify-content:space-between"><h3 style="margin:0">Frequência · ${esc(CH.cat)}</h3><label style="margin:0">Período<select onchange="CH.per=this.value;chFreq().then(()=>{chRender();chStats()})">${[['mes','Este mês'],['3m','Últimos 3 meses'],['ano','Este ano'],['tudo','Tudo']].map(([k,l])=>`<option value="${k}"${CH.per===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+<p class="note">${c.count||0} treino(s) com chamada nesta categoria no período. Frequência = presenças ÷ (presenças + faltas), contando todos os treinos do atleta. A falta justificada não baixa a frequência.</p>
+<div class="scroll"><table class="freq"><tr><th>Atleta</th><th title="Presenças">P</th><th title="Faltas">F</th><th title="Faltas justificadas">J</th><th>Frequência</th></tr>${CH.rows.map(x=>`<tr><td>${esc(x.nome)}</td><td>${x.p}</td><td>${x.f}</td><td>${x.j}</td><td class="nw">${x.pc==null?'<span class="note">sem chamadas</span>':`<span class="fb ${freqCor(x.pc)}"><i style="width:${x.pc}%"></i></span><b>${x.pc}%</b>`}</td></tr>`).join('')}</table></div><div class="row"><button class="btn alt" type="button" onclick="chCsv()">Exportar planilha</button></div></div>`}
 function chCsv(){csv('frequencia-'+CH.cat.replace(/\W+/g,'-'),[['Atleta','nome'],['Presenças','p'],['Faltas','f'],['Faltas justificadas','j'],['Frequência (%)','pc']],CH.rows)}
 // Área do atleta: frequência da própria matrícula
 async function minhaFreq(id){const el=$('#fq_'+id);if(!el||!sb)return;
@@ -623,7 +642,7 @@ if(!OK){el.innerHTML=`<div class="card ah"><div class="ah-tx"><p><b>Já fez a ma
 if(STAFF.includes(PAPEL)&&!IS_ATLETA){el.innerHTML='<div class="card ah"><p>Você entrou com uma conta da equipe.</p><div class="row"><a class="btn" href="#adm">Abrir Painel ADM</a></div></div>';return}
 const {data}=await sb.from('matriculas').select('*').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).order('criado',{ascending:false});
 const ls=(data||[]).map(mapM).map(m=>{const n=PENDST.includes(m.status)&&m.dono===ME.id?faltas(m).length+pendDados(m).length:0;return `<div class="ah-m"><b>${esc(m.nome)}</b><span class="badge">${esc(m.status)}</span>${n?`<span class="badge falta">${n} ${n>1?'itens faltando':'item faltando'}</span>`:''}</div>`}).join('');
-el.innerHTML=`<div class="card"><p>Olá! Este é o resumo da sua conta.</p>${ls||'<p class="note">Nenhuma matrícula enviada ainda.</p>'}<div class="row"><a class="btn" href="#atleta">Abrir a Área do atleta</a>${r?cont(1):ls?'':'<a class="btn alt" href="#matricula">Fazer matrícula</a>'}</div></div>`}
+el.innerHTML=`<div class="card"><p>Olá! Este é o resumo da sua conta.</p>${ls||'<p class="note">Nenhuma matrícula enviada ainda.</p>'}<div class="row"><a class="btn" href="#atleta">Abrir a Área do atleta</a>${(data||[]).some(m=>m.status==='Aprovada')?'<a class="btn alt" href="#quiz">🏆 Jogar o Quiz</a>':''}${r?cont(1):ls?'':'<a class="btn alt" href="#matricula">Fazer matrícula</a>'}</div></div>`}
 
 // Área do atleta: o responsável completa e corrige os dados (em análise: tudo; aprovada: só o contato)
 const AEF_A=[['resp','Nome do responsável'],['zap','WhatsApp com DDD','tel'],['email','E-mail','email'],['cep','CEP']];
@@ -668,3 +687,44 @@ function acessoCard(){const em=esc(V.email||'(volte e informe o e-mail do respon
 if(V._temConta)return `<div class="card acesso"><h3>Entre para enviar</h3><p class="note">Você já criou a sua senha. Digite a mesma senha do e-mail <b>${em}</b>: não precisa criar outra.</p><label>Sua senha<input type="password" autocomplete="current-password" oninput="V.senhaE=this.value"></label><p class="note"><a href="#login" onclick="want='matricula';setTimeout(()=>lmode('reset'),60)">Esqueci a senha</a> · <a href="#" onclick="V._temConta=0;draw();return false">Ainda não criei senha</a></p></div>`;
 return `<div class="card acesso"><h3>Crie o seu acesso</h3><p class="note">Seu login será o e-mail <b>${em}</b>. Com ele você acompanha a matrícula depois.</p><label>Senha (8 ou mais caracteres)<input type="password" autocomplete="new-password" oninput="V.senha=this.value"></label><label>Repita a senha<input type="password" autocomplete="new-password" oninput="V.senha2=this.value"></label><p class="note"><a href="#" onclick="V._temConta=1;draw();rascSalvar();return false">Já criei minha senha antes</a></p></div>`}
 async function dupMsg(){if(!ME||!V.cpf)return null;const du=await sb.from('matriculas').select('protocolo,status').eq('dono',ME.id).eq('cpf',V.cpf).not('status','in','(Recusada,Arquivada)').limit(1);return du.data&&du.data.length?'Já existe uma matrícula deste atleta nesta conta (protocolo '+du.data[0].protocolo+', '+du.data[0].status+'). Veja na Área do atleta.':null}
+
+// Termo de responsabilidade: página própria e aceite de quem já tinha feito a matrícula
+function termoAceite(id){return `<div class="pend-box termo-pend"><b>Falta aceitar o Termo de compromisso do I.D.E.</b><div class="termo-box">${TERMO}</div><label><input type="checkbox" style="width:auto" id="tc_${id}"> Li e aceito o Termo de compromisso do I.D.E..</label><div class="row"><button class="btn" type="button" onclick="aceitarTermo('${id}')">Confirmar aceite</button></div><p class="note" id="tcm_${id}" role="status"></p></div>`}
+async function aceitarTermo(id){const n=$('#tcm_'+id);if(!$('#tc_'+id).checked){n.textContent='Marque a caixa para aceitar o termo.';return}n.textContent='Salvando…';
+const {data,error}=await sb.from('matriculas').update({aceite_termo:new Date().toISOString(),atualizado:new Date().toISOString()}).eq('id',id).select('id');
+if(error||!data||!data.length){n.textContent='Não foi possível salvar o aceite'+(error?': '+error.message:'.')+' Fale com a secretaria.';return}n.textContent='Pronto! Termo aceito.';setTimeout(loadAt,1200)}
+{const e=document.getElementById('termo-txt');if(e)e.innerHTML=TERMO}
+
+// Quiz do IDE (estilo Kahoot): 10 perguntas, 20 segundos cada; o banco confere a resposta e calcula os pontos
+const QZ_COR=[['red','▲'],['blue','◆'],['yellow','●'],['green','■']],QZ_SEG=20;
+async function qzLoad(){const el=$('#qz');if(!el)return;if(!sb||!ME){el.innerHTML='<div class="empty"><b>Entre para jogar</b></div>';return}
+el.innerHTML='<p class="note">Carregando…</p>';clearTimeout(QZ.tm);
+const {data}=await sb.from('matriculas').select('id,nome').eq('status','Aprovada').or('dono.eq.'+ME.id+',atleta_user.eq.'+ME.id).order('nome');
+QZ.mats=data||[];if(!QZ.mats.some(m=>m.id===QZ.mat))QZ.mat=QZ.mats[0]?QZ.mats[0].id:null;qzInicio()}
+function qzInicio(msg){const el=$('#qz');if(!el)return;const pode=!!QZ.mats.length;
+el.innerHTML=`<div class="qz-hero card">${pode?`<h3>Pronto para o desafio?</h3><p>São <b>10 perguntas</b> de futsal e futebol, com <b>${QZ_SEG} segundos</b> cada. Acertar vale de 500 a 1000 pontos: <b>quanto mais rápido, mais pontos</b>. Acertos seguidos dão bônus 🔥.</p>${QZ.mats.length>1?`<label>Quem vai jogar?<select onchange="QZ.mat=this.value">${QZ.mats.map(m=>`<option value="${m.id}"${m.id===QZ.mat?' selected':''}>${esc(m.nome)}</option>`).join('')}</select></label>`:`<p class="note">Jogando como <b>${esc(QZ.mats[0].nome)}</b>.</p>`}<div class="row"><button class="btn qz-go" type="button" onclick="qzStart()">Jogar agora</button></div>`:'<h3>Ranking do Quiz</h3><p class="note">O quiz é para atletas com matrícula aprovada. Aqui você vê a classificação.</p>'}<p class="note" id="qzm" role="status">${esc(msg||'')}</p></div><div id="qzr" style="margin-top:16px"></div>`;qzRanking()}
+async function qzStart(){const m=$('#qzm');if(m)m.textContent='Sorteando perguntas…';
+const {data,error}=await sb.rpc('quiz_iniciar',{p_matricula:QZ.mat});if(error){if(m)m.textContent='Não foi possível começar: '+error.message;return}
+Object.assign(QZ,{partida:data.partida,perg:data.perguntas||[],i:0,total:0,acertos:0,trava:false});let n=3;const el=$('#qz');
+const conta=()=>{el.innerHTML=`<div class="qz-conta" aria-live="assertive"><span>${n}</span><p>Prepare-se!</p></div>`;if(n--<=1){QZ.tm=setTimeout(qzPergunta,900);return}QZ.tm=setTimeout(conta,900)};conta()}
+function qzPergunta(){const q=QZ.perg[QZ.i],el=$('#qz');if(!q||!el)return;QZ.trava=false;
+el.innerHTML=`<div class="qz-jogo"><div class="qz-top"><span>Pergunta ${QZ.i+1} de ${QZ.perg.length}</span><span class="badge">${esc(q.tema||'')}</span><b>${QZ.total} pts</b></div>
+<div class="qz-tempo"><i style="animation-duration:${QZ_SEG}s"></i></div><h3 class="qz-q">${esc(q.pergunta)}</h3>
+<div class="qz-ops">${q.opcoes.map((o,j)=>`<button type="button" class="qz-op ${QZ_COR[j][0]}" onclick="qzResp(${j})"><span class="qz-s" aria-hidden="true">${QZ_COR[j][1]}</span>${esc(o)}</button>`).join('')}</div>
+<p class="qz-fb" id="qzfb" role="status"></p></div>`;
+{const j=$('.qz-jogo');if(j&&j.getBoundingClientRect().top<0||j&&j.getBoundingClientRect().top>200)j.scrollIntoView({block:'start'})}QZ.t0=performance.now();clearTimeout(QZ.tm);QZ.tm=setTimeout(()=>qzResp(null),QZ_SEG*1000)}
+async function qzResp(j){if(QZ.trava)return;QZ.trava=true;clearTimeout(QZ.tm);const q=QZ.perg[QZ.i],ms=Math.round(performance.now()-QZ.t0);
+document.querySelectorAll('.qz-op').forEach(b=>b.disabled=true);const bar=$('.qz-tempo i');if(bar)bar.style.animationPlayState='paused';
+const fb=$('#qzfb');fb.textContent='Conferindo…';
+const {data,error}=await sb.rpc('quiz_responder',{p_partida:QZ.partida,p_pergunta:q.id,p_opcao:j,p_ms:ms});
+if(error){fb.textContent='Não foi possível registrar a resposta: '+error.message;return}
+const bs=document.querySelectorAll('.qz-op');bs.forEach((b,k)=>{b.classList.add(k===data.correta?'certa':'apaga');if(k===j&&!data.acertou)b.classList.replace('apaga','errada')});
+QZ.total=data.total;QZ.acertos=data.acertos;const tp=$('.qz-top b');if(tp)tp.textContent=QZ.total+' pts';
+fb.className='qz-fb '+(data.acertou?'ok':'no');fb.innerHTML=data.acertou?`✔ Acertou! <b>+${data.pontos}</b>${data.sequencia>1?` · 🔥 ${data.sequencia} seguidas`:''}`:(j==null?'⏰ Tempo esgotado!':'✘ Errou! A certa está em destaque.');
+QZ.i++;QZ.tm=setTimeout(()=>{if(data.fim||QZ.i>=QZ.perg.length)qzFim();else qzPergunta()},2600)}
+function qzFim(){const el=$('#qz');const n=QZ.perg.length;
+el.innerHTML=`<div class="qz-hero card qz-fim"><p class="note">Fim de jogo!</p><p class="qz-pts">${QZ.total}<small> pontos</small></p><p><b>${QZ.acertos} de ${n}</b> acertos${QZ.acertos===n?' · Perfeito! 🏆':QZ.acertos>=7?' · Mandou bem! ⚽':''}</p><div class="row" style="justify-content:center"><button class="btn qz-go" type="button" onclick="qzStart()">Jogar de novo</button><button class="btn alt" type="button" onclick="qzInicio()">Ver ranking</button></div><p class="note" id="qzm" role="status">No ranking vale a sua melhor partida.</p></div><div id="qzr" style="margin-top:16px"></div>`;qzRanking()}
+async function qzRanking(){const r=$('#qzr');if(!r)return;r.innerHTML='<p class="note">Carregando ranking…</p>';
+const {data,error}=await sb.rpc('quiz_ranking');if(error){r.innerHTML='<div class="empty"><b>Ranking indisponível</b>'+esc(error.message)+'</div>';return}
+const med=p=>p===1?'🥇':p===2?'🥈':p===3?'🥉':p+'º';
+r.innerHTML=`<div class="card"><h3>🏆 Ranking do Quiz</h3><p class="note">Vale a melhor partida de cada atleta.</p>${data&&data.length?`<div class="scroll"><table class="qz-rank"><tr><th>Posição</th><th>Atleta</th><th>Pontos</th><th>Partidas</th></tr>${data.map(x=>`<tr class="${x.meu?'meu':''}"><td class="pos">${med(x.posicao)}</td><td>${esc(x.nome)}${x.meu?' <span class="badge">você</span>':''}</td><td><b>${x.pontos}</b></td><td>${x.partidas}</td></tr>`).join('')}</table></div>`:'<p class="note">Ninguém jogou ainda. Seja o primeiro!</p>'}</div>`}
