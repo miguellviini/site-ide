@@ -14,7 +14,7 @@
 <details class="ng"><summary>Jogos e notícias</summary><div class="gm"><a href="#jogos">Jogos</a><a href="#noticias">Notícias</a><a href="#galeria">Galeria</a></div></details>
 <a href="#matricula">Matrícula</a>
 <details class="ng"><summary>Participe</summary><div class="gm"><a href="#socio">Seja sócio</a><a href="#pagamentos">Pagamentos</a><a href="#loja">Loja</a></div></details>
-<a href="#atleta" hidden>Área do atleta</a><a href="#adm" hidden>Painel ADM</a></nav></header>
+<a href="#atleta" hidden>Área do atleta</a><a href="#quiz" hidden>🏆 Quiz</a><a href="#adm" hidden>Painel ADM</a></nav></header>
 <a class="skip" href="#" onclick="document.getElementById('main').focus();return false">Pular para o conteúdo</a>
 <main id="main" tabindex="-1">
 
@@ -92,6 +92,13 @@
 <div class="card"><h3>6. Alterações</h3><p>Estes termos podem mudar; a versão vigente fica sempre nesta página.</p></div>
 <p class="note"><a href="#privacidade">Ver Política de privacidade</a></p></div>
 
+<div class="view" id="v-quiz"><h2>Quiz do IDE</h2><p class="note">Teste o que você sabe de futsal e futebol, ganhe pontos e suba no ranking dos atletas do IDE.</p><div id="qz"></div></div>
+
+<div class="view" id="v-regulamento"><h2>Termo de compromisso do I.D.E.</h2>
+<p class="note">Regras internas do Instituto DF e Entorno. Para concluir a matrícula, o responsável precisa ler e aceitar este termo.</p>
+<div class="card termo-pag" id="termo-txt"></div>
+<p class="note"><a href="#privacidade">Ver Política de privacidade</a> · <a href="#termos">Ver Termos de uso</a></p></div>
+
 <div class="view" id="v-transparencia"><h2>Portal da Transparência</h2>
 <div id="pub-transp"><div class="empty"><b>Em breve</b>Os totais e os relatórios serão publicados aqui.</div></div>
 <p class="note" style="margin-top:14px">Só entram dados de registros reais, validados pela direção. Nunca aparecem CPF, dados bancários, nomes de menores ou valores individuais.</p></div>
@@ -111,7 +118,7 @@
 <div id="aw"><div class="row" style="margin:0 0 12px"><button class="btn alt" onclick="logout()">Sair</button></div><div class="adm"><div class="side" id="side"></div><div id="adp"></div></div></div></div>
 
 </main>
-<footer>Instituto DF Entorno · <a href="#privacidade">Política de privacidade</a> · <a href="#termos">Termos de uso</a></footer>
+<footer>Instituto DF Entorno · <a href="#privacidade">Política de privacidade</a> · <a href="#termos">Termos de uso</a> · <a href="#regulamento">Termo de compromisso</a></footer>
 <script>(function(){function show(){if(window.__ide_ok)return;var h=(location.hash||'#inicio').slice(1);if(h==='adm'||h==='atleta'||h==='login')h='inicio';var v=document.getElementById('v-'+h)||document.getElementById('v-inicio');document.querySelectorAll('.view').forEach(function(e){e.classList.toggle('on',e===v)})}addEventListener('hashchange',show);addEventListener('load',show);document.addEventListener('DOMContentLoaded',show)})()</script>
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>addEventListener('error',function(e){var d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b00020;color:#fff;padding:8px 12px;font:13px sans-serif';document.body.appendChild(d)}d.textContent='Erro no site: '+(e.message||'arquivo não carregou')+(e.filename?' ('+e.filename.split('/').pop()+')':'')},true)</script>
