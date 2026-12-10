@@ -749,11 +749,24 @@ let CAO={b:70,a:70,t:Date.now(),mudo:false,aberto:false};
 function caoLer(){try{const o=JSON.parse(localStorage.getItem(CAO_K)||'null');if(o)CAO={...CAO,...o,aberto:false}}catch(e){}
 const min=(Date.now()-(CAO.t||Date.now()))/60000;CAO.b=Math.max(0,Math.round(CAO.b-min/4));CAO.a=Math.max(0,Math.round(CAO.a-min/6));CAO.t=Date.now()}
 function caoSalvar(){CAO.t=Date.now();try{localStorage.setItem(CAO_K,JSON.stringify({b:CAO.b,a:CAO.a,t:CAO.t,mudo:CAO.mudo}))}catch(e){}}
+// Latido sintetizado: fonte rouca com altura que sobe e cai rápido, ressonâncias da boca (formantes) e sopro no ataque
+function caoCurva(){if(caoCurva.c)return caoCurva.c;const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(4.5*x)}return caoCurva.c=c}
+function caoSaida(ac){if(caoSaida.n&&caoSaida.ac===ac)return caoSaida.n;const lp=ac.createBiquadFilter(),hp=ac.createBiquadFilter(),cp=ac.createDynamicsCompressor(),g=ac.createGain();
+hp.type='highpass';hp.frequency.value=180;lp.type='lowpass';lp.frequency.value=4200;cp.threshold.value=-18;cp.ratio.value=4;g.gain.value=0.75;hp.connect(lp);lp.connect(cp);cp.connect(g);g.connect(ac.destination);caoSaida.ac=ac;return caoSaida.n=hp}
+function caoUmLatido(ac,t,e,saida){const dur=0.13+Math.random()*0.05,f0=310*e,fim=t+dur+0.06,out=ac.createGain();out.gain.value=0.9;out.connect(saida||caoSaida(ac));
+const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0*0.75,t);o.frequency.exponentialRampToValueAtTime(f0*1.7,t+0.028);o.frequency.exponentialRampToValueAtTime(f0*1.25,t+0.07);o.frequency.exponentialRampToValueAtTime(f0*0.7,t+dur);
+const o2=ac.createOscillator();o2.type='square';o2.frequency.setValueAtTime(f0*0.375,t);o2.frequency.exponentialRampToValueAtTime(f0*0.85,t+0.028);o2.frequency.exponentialRampToValueAtTime(f0*0.35,t+dur);const g2=ac.createGain();g2.gain.value=0.35;
+const lfo=ac.createOscillator(),lg=ac.createGain();lfo.type='square';lfo.frequency.value=48+Math.random()*30;lg.gain.value=f0*0.14;lfo.connect(lg);lg.connect(o.frequency);
+const ws=ac.createWaveShaper();ws.curve=caoCurva();ws.oversample='2x';
+const env=ac.createGain();env.gain.setValueAtTime(0.0001,t);env.gain.exponentialRampToValueAtTime(1,t+0.01);env.gain.setValueAtTime(1,t+0.045);env.gain.exponentialRampToValueAtTime(0.25,t+dur*0.7);env.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+o.connect(ws);o2.connect(g2);g2.connect(ws);ws.connect(env);
+[[620,3.2,1],[1350,4.5,0.7],[2650,6,0.35],[3600,8,0.15]].forEach(([fr,q,g])=>{const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(fr*e*0.8,t);bp.frequency.linearRampToValueAtTime(fr*e*1.05,t+0.035);bp.frequency.linearRampToValueAtTime(fr*e*0.9,t+dur);bp.Q.value=q;const gg=ac.createGain();gg.gain.value=g;env.connect(bp);bp.connect(gg);gg.connect(out)});
+const len=Math.floor(ac.sampleRate*(dur+0.02)),bf=ac.createBuffer(1,len,ac.sampleRate),d=bf.getChannelData(0);let y=0;for(let j=0;j<len;j++){y=y*0.6+(Math.random()*2-1)*0.4;d[j]=y}
+const ns=ac.createBufferSource(),nb=ac.createBiquadFilter(),ne=ac.createGain();ns.buffer=bf;nb.type='bandpass';nb.frequency.value=1400*e;nb.Q.value=1.1;
+ne.gain.setValueAtTime(0.0001,t);ne.gain.exponentialRampToValueAtTime(0.55,t+0.006);ne.gain.exponentialRampToValueAtTime(0.12,t+0.05);ne.gain.exponentialRampToValueAtTime(0.0001,t+dur);ns.connect(nb);nb.connect(ne);ne.connect(out);
+o.start(t);o2.start(t);lfo.start(t);ns.start(t);o.stop(fim);o2.stop(fim);lfo.stop(fim);ns.stop(fim)}
 function caoLatir(n){if(CAO.mudo)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ac=caoLatir.ac||(caoLatir.ac=new C());if(ac.state==='suspended')ac.resume();
-for(let i=0;i<(n||2);i++){const t=ac.currentTime+i*0.24,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(560,t);o.frequency.exponentialRampToValueAtTime(230,t+0.13);f.type='lowpass';f.frequency.value=1500;
-g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.45,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.2);
-const len=Math.floor(ac.sampleRate*0.11),bf=ac.createBuffer(1,len,ac.sampleRate),d=bf.getChannelData(0);for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*(1-j/len);
-const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),gn=ac.createGain();bp.type='bandpass';bp.frequency.value=950;gn.gain.value=0.22;s.buffer=bf;s.connect(bp);bp.connect(gn);gn.connect(ac.destination);s.start(t)}}catch(e){}}
+const base=0.92+Math.random()*0.2;let t=ac.currentTime+0.02;for(let i=0;i<(n||2);i++){caoUmLatido(ac,t,base*(0.96+Math.random()*0.08));t+=0.26+Math.random()*0.1}}catch(e){}}
 function caoAnim(c,ms){const w=$('#cao');if(!w)return;w.classList.remove('come','pula','abana','late');void w.offsetWidth;w.classList.add(c);clearTimeout(caoAnim.t);caoAnim.t=setTimeout(()=>w.classList.remove(c),ms||1600)}
 function caoTxt(k){const e=document.querySelector('[data-txt="'+k+'"]');return e?e.textContent.trim():''}
 function caoZap(){const z=String((typeof PAY!=='undefined'&&PAY.whats)||'').replace(/\D/g,'');return z?`pelo <a href="https://wa.me/55${z}" target="_blank" rel="noopener">WhatsApp do IDE</a>`:'na <a href="#clube">página O Clube</a>'}
