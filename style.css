@@ -126,3 +126,30 @@ nav{align-items:center}
 #aviso-erro{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:100;width:min(560px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:#b3261e;color:#fff;font-weight:600;padding:12px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #aviso-erro button{background:none;border:0;color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;padding:0 4px}
 .acesso a{color:var(--pri);font-weight:600}
+/* Termo de responsabilidade */
+.termo-box{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--bg);font-size:.95rem}
+.termo-box h4{margin:0 0 6px}.termo-box h5,.termo-pag h5{font:700 1rem 'Source Sans 3',sans-serif;margin:10px 0 4px}.termo-box p,.termo-pag p{margin:0 0 8px}
+main a:not(.btn):not(.gi),footer a{color:var(--pri)}
+.termo-lista{margin:6px 0 10px;padding-left:22px}.termo-lista li{margin:0 0 8px}
+/* Chamada: frequência ao lado do nome */
+.fq{display:inline-block;font:700 .78rem/1 'Source Sans 3',sans-serif;padding:3px 7px;border-radius:99px;background:#1f8a4c;color:#fff;vertical-align:middle}.fq.med{background:var(--acc);color:#1b1500}.fq.baixo{background:var(--pri)}
+/* Quiz do IDE (estilo Kahoot) */
+.qz-hero{text-align:left}.qz-hero h3{margin-top:0}.btn.qz-go{font-size:1.15rem;padding:14px 28px}
+.qz-conta{display:grid;place-items:center;min-height:320px;text-align:center}.qz-conta span{font:800 7rem/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--acc);animation:qzpop .9s ease}.qz-conta p{margin:0;font-weight:700}
+@keyframes qzpop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+.qz-jogo{max-width:760px;margin:0 auto}.qz-top{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600}
+.qz-tempo{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 14px}.qz-tempo i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#1f8a4c,var(--acc),#d0342c);transform-origin:left;animation:qztempo linear forwards}
+@keyframes qztempo{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.qz-q{font:700 clamp(1.3rem,4.5vw,1.9rem)/1.25 'Source Sans 3',sans-serif;margin:0 0 16px;text-align:center}
+.qz-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.qz-ops{grid-template-columns:1fr}}
+.qz-op{display:flex;align-items:center;gap:12px;min-height:76px;padding:14px 16px;border:0;border-radius:12px;color:#fff;font:700 1.08rem/1.25 'Source Sans 3',sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s,opacity .2s}
+.qz-op:active{transform:translateY(2px)}.qz-op:focus-visible{outline:3px solid #fff;outline-offset:2px}.qz-op:disabled{cursor:default}
+.qz-op.red{background:#d0342c}.qz-op.blue{background:#1d64c8}.qz-op.yellow{background:#c98a00}.qz-op.green{background:#1f8a4c}
+.qz-s{font-size:1.5rem;width:28px;text-align:center;flex:none}
+.qz-op.apaga{opacity:.3}.qz-op.certa{outline:4px solid #fff;box-shadow:0 0 0 7px #1f8a4c}.qz-op.errada{opacity:.85;outline:4px dashed #fff}
+.qz-fb{text-align:center;font-weight:700;font-size:1.15rem;min-height:1.6em;margin:16px 0 0;padding:10px;border-radius:10px}.qz-fb.ok{background:#1f8a4c;color:#fff}.qz-fb.no{background:#b3261e;color:#fff}
+.qz-fim{text-align:center}.qz-pts{font:800 4.2rem/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--acc);margin:6px 0}.qz-pts small{font-size:1.4rem;color:var(--mut)}
+.qz-rank{width:100%}.qz-rank td.pos{font-size:1.2rem;white-space:nowrap}.qz-rank tr.meu td{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+@media(prefers-reduced-motion:reduce){.qz-conta span{animation:none}}
+.qz-jogo{scroll-margin-top:12px}.qz-fb{position:sticky;bottom:12px;z-index:5}.qz-fb:empty{visibility:hidden}
+@media(max-width:560px){.qz-op{min-height:58px;padding:10px 14px}}
