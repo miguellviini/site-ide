@@ -389,7 +389,7 @@ HS.cam=[0,1].map(()=>{const d=document.createElement('div');d.className='hb';d.s
 HS.lista=outras;HS.i=0;let atual=0,seq=0;
 const mostra=(f,ms)=>{const prox=HS.cam[1-atual];prox.style.backgroundImage=`url("${pu(f.foto_path)}")`;prox.classList.remove('on');void prox.offsetWidth;prox.classList.add('on');HS.cam[atual].classList.remove('on');atual=1-atual;
 const nx=proxima();if(nx){const im=new Image();im.src=pu(nx.f.foto_path)}HS.t=setTimeout(()=>{const n=proxima(true);if(n)mostra(n.f,n.ms)},ms)};
-const proxima=(av)=>{if(!MOV||!outras.length)return null;let r;if(seq%4===0)r={f:prin,ms:10000};else{r={f:outras[HS.i%outras.length],ms:5000};if(av)HS.i++}if(av)seq++;return r};
+const proxima=(av)=>{if(!MOV||!outras.length)return null;let r;if(HS.i>=outras.length){r={f:prin,ms:10000};if(av)HS.i=0}else{r={f:outras[HS.i],ms:2000};if(av)HS.i++}return r};
 seq=1;mostra(prin,10000)}
 function galFiltros(ga){const f=$('#gal-f');if(!f)return;const al=[...new Set(ga.map(x=>String(x.album||'').trim()).filter(Boolean))];f.hidden=al.length<2;if(al.length<2){f.innerHTML='';return}
 f.innerHTML=['Todas',...al].map((a,i)=>`<button type="button" class="chip${i?'':' on'}" data-al="${i?esc(a):''}">${esc(a)}</button>`).join('');
