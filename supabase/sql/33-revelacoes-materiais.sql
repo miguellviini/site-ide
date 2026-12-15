@@ -17,11 +17,6 @@ grant insert, update, delete on public.revelacoes to authenticated;
 drop trigger if exists audita on public.revelacoes;
 create trigger audita after insert or update or delete on public.revelacoes for each row execute function public.registra_auditoria();
 
--- primeira revelação, tirada do texto "Nossa história" do próprio site (só entra se ainda não existir)
-insert into public.revelacoes (nome, clube, texto)
-select 'Gustavo "Pingo"', 'Atlético Mineiro',
-       'Começou no Instituto DF Entorno e conquistou a oportunidade de chegar ao Atlético Mineiro: a prova de que o talento, com incentivo e oportunidade, vai longe.'
-where not exists (select 1 from public.revelacoes where nome ilike '%Pingo%');
 
 -- 2) Materiais que o IDE precisa (bolas, chuteiras, coletes...)
 create table if not exists public.necessidades (
