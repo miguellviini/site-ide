@@ -222,3 +222,13 @@ main a:not(.btn):not(.gi),footer a{color:var(--pri)}
 .ig-follow{margin-top:12px}
 /* Compartilhar */
 .btn.share{margin-top:8px;padding:7px 12px;font-size:.88rem;min-height:0}
+/* Revelações */
+.rev-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card.rev{display:flex;gap:14px;align-items:center;border-left:5px solid var(--acc)}.rev img,.rev-i{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--acc)}.rev-i{display:grid;place-items:center;font-size:2.2rem;background:var(--hd)}.card.rev h3{margin:0 0 2px}.rev-c{margin:0 0 6px;font-weight:600;color:var(--pri)}.card.rev .note{margin:0}
+/* Comunidades */
+.coms{display:flex;flex-wrap:wrap;gap:8px}.com{background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600}
+/* Materiais para doação */
+.mat-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+a.card.mat,.card.mat{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}.mat small{color:var(--mut)}.mat .badge{align-self:flex-start;margin-top:4px}.mat-go{margin-top:auto;padding-top:6px;color:var(--pri);font-weight:600;font-size:.9rem}a.card.mat:hover{border-color:var(--acc)}main a.card.mat{color:var(--ink)}
+/* Contato e mensalidade */
+.ct-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mval{display:block;margin:4px 0 6px;color:var(--ink)}
