@@ -276,3 +276,40 @@ footer .ft a{color:#e9ece9;padding:6px 0;min-height:36px;text-decoration:none}fo
 /* Boletim */
 .bol{width:100%;border-collapse:collapse;font-size:.92rem}.bol th,.bol td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
 @media print{body.printing *{visibility:hidden}body.printing .print-alvo,body.printing .print-alvo *{visibility:visible}body.printing .print-alvo{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none}body.printing .print-alvo::before{content:attr(data-titulo);visibility:visible;display:block;font:700 16px/1.3 sans-serif;margin-bottom:12px}body.printing .no-print{display:none}body.printing .wa-float,body.printing .cao{display:none}}
+/* Animações */
+.carrega{position:fixed;left:0;right:0;top:0;height:4px;z-index:80;pointer-events:none;opacity:0;transition:opacity .3s}
+body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--pri),var(--acc))}
+.bola-c{position:absolute;top:-2px;font-size:20px;line-height:1;animation:bolarola 1.6s linear infinite}
+@keyframes bolarola{from{left:-24px;transform:rotate(0)}to{left:100%;transform:rotate(720deg)}}
+.hero.com-foto{position:relative;overflow:hidden;isolation:isolate}
+.hero.com-foto::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--hero-img) center 35%/cover no-repeat;transform-origin:50% 40%}
+.carta{position:relative;display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:none;cursor:pointer;perspective:900px;font:inherit;color:inherit;text-align:left}
+.cartas{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-top:10px}
+.c-in{position:absolute;inset:0;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}.carta.vira .c-in{transform:rotateY(180deg)}
+.c-f,.c-v{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;border:3px solid var(--acc);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.c-f{background:var(--hd)}.c-f img{width:100%;height:100%;object-fit:cover;display:block}
+.c-ini{display:grid;place-items:center;height:100%;font:800 3.4rem/1 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--acc)}
+.c-num{position:absolute;top:8px;left:10px;font:800 2.2rem/1 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--acc);text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.c-nome{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font:700 1.05rem/1.2 'Barlow Condensed','Arial Narrow',sans-serif}.c-nome small{display:block;font:400 .8rem 'Source Sans 3',sans-serif;opacity:.85}
+.c-v{transform:rotateY(180deg);background:linear-gradient(150deg,var(--pri) 0 38%,var(--hd) 38%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:14px}
+.c-v b{font:800 1.3rem/1.1 'Barlow Condensed','Arial Narrow',sans-serif;margin-bottom:4px}.c-v span:not(.c-num){display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:4px;font-size:.85rem}.c-v i{font-style:normal;font-weight:700;color:var(--acc)}.c-v small{opacity:.6;font-size:.72rem;margin-top:4px}
+.carta:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:14px}
+.confete{position:fixed;inset:0;z-index:90;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.view.on{animation:vin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero.com-foto::before{animation:kenburns 24s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+.hero h1,.hero p,.hero .row{animation:sobe .9s cubic-bezier(.2,.8,.2,1) both}.hero p{animation-delay:.15s}.hero .row{animation-delay:.3s}
+@keyframes sobe{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rv{transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}.rv-u{opacity:0;transform:translateY(28px)}.rv-l{opacity:0;transform:translateX(-40px)}.rv.rv-in{opacity:1;transform:none}
+.prox-cd b.tick{animation:tick .5s ease}@keyframes tick{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}
+.prox{animation:pulso 3s ease-in-out 1s 2}@keyframes pulso{50%{transform:scale(1.015)}}
+.btn{position:relative;overflow:hidden;transition:filter .18s,transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);pointer-events:none}
+.btn:hover::after{animation:brilho .7s ease}@keyframes brilho{to{left:130%}}
+.card.patro:hover .patro-logo,.pf-track a:hover{transform:scale(1.06) rotate(-3deg)}.patro-logo,.pf-track a{transition:transform .3s}
+.wa-float{animation:wapulse 2.6s ease-in-out 2s 3}@keyframes wapulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 0 rgba(37,211,102,.55)}50%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 14px rgba(37,211,102,0)}}
+.carta:hover .c-in{transform:translateY(-4px) rotateX(4deg)}.carta.vira:hover .c-in{transform:rotateY(180deg)}
+}
