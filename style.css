@@ -315,5 +315,5 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 }
 /* Topo: fotos se alternando, foto principal com mais tempo */
 .hero.com-foto::before{background:linear-gradient(180deg,rgba(17,19,22,.25) 0%,rgba(17,19,22,.55) 45%,rgba(17,19,22,.92) 100%)!important;animation:none!important}
-.hb{position:absolute;inset:0;z-index:-2;background:center 35%/cover no-repeat;opacity:0;transition:opacity 1.4s ease}.hb.on{opacity:1}
+.hb{position:absolute;inset:0;z-index:-2;background:center 35%/cover no-repeat;opacity:0;transition:opacity .7s ease}.hb.on{opacity:1}
 @media(prefers-reduced-motion:no-preference){.hb.on{animation:kenburns 12s ease-out forwards}}
