@@ -13,7 +13,7 @@
 <details class="ng"><summary>O Clube</summary><div class="gm"><a href="#clube">O Clube</a><a href="#elenco">Elenco</a><a href="#categorias">Categorias</a><a href="#info">Treinos e valores</a><a href="#transparencia">Transparência</a></div></details>
 <details class="ng"><summary>Jogos e notícias</summary><div class="gm"><a href="#jogos">Jogos</a><a href="#noticias">Notícias</a><a href="#galeria">Galeria</a></div></details>
 <a href="#matricula">Matrícula</a>
-<details class="ng"><summary>Participe</summary><div class="gm"><a href="#socio">Seja sócio</a><a href="#pagamentos">Pagamentos</a><a href="#loja">Loja</a></div></details>
+<details class="ng"><summary>Participe</summary><div class="gm"><a href="#socio">Seja sócio</a><a href="#patrocinio">Seja patrocinador</a><a href="#pagamentos">Pagamentos</a><a href="#loja">Loja</a></div></details>
 <a href="#atleta" hidden>Área do atleta</a><a href="#quiz" hidden>🏆 Quiz</a><a href="#adm" hidden>Painel ADM</a></nav></header>
 <a class="skip" href="#" onclick="document.getElementById('main').focus();return false">Pular para o conteúdo</a>
 <main id="main" tabindex="-1">
@@ -25,14 +25,18 @@
 <p data-txt="hero_sub">Matrícula online, prestação de contas aberta e acompanhamento para atletas e responsáveis.</p>
 <div class="row"><a class="btn" id="hero-mat" href="#matricula">Fazer matrícula</a><a class="btn alt" href="#socio">Contribuir</a><a class="btn alt" href="#clube">Falar com o IDE</a></div></div>
 <section class="area-home" aria-labelledby="ah-t"><h2 id="ah-t">Área do atleta</h2><div id="ah-box"><div class="card ah"><div class="ah-tx"><p><b>Já fez a matrícula?</b> Entre com o e-mail e a senha criados na matrícula para acompanhar a análise, enviar os documentos que faltam e completar os dados.</p></div><div class="row"><a class="btn" href="#atleta">Entrar na Área do atleta</a></div></div></div></section>
+<section class="nums" id="home-num" hidden aria-labelledby="num-t"><h2 id="num-t">O IDE em números</h2><div class="nums-g" id="num-g"></div></section>
 <section class="impacto" aria-labelledby="alem"><h2 id="alem">Muito além do futebol</h2><p class="msg" data-txt="impacto">O IDE acredita que o esporte é muito mais do que uma atividade física. É uma ferramenta de transformação social, capaz de despertar talentos, fortalecer valores, criar oportunidades e mudar histórias. Nosso compromisso vai além das quatro linhas: trabalhamos para construir um futuro com mais oportunidades, inclusão e esperança.</p><div class="car" aria-live="polite"><blockquote id="car-q"></blockquote><div class="ctl"><button class="btn alt" type="button" id="car-p" aria-label="Frase anterior">‹</button><button class="btn alt" type="button" id="car-n" aria-label="Próxima frase">›</button><span class="note" id="car-c"></span></div></div></section>
-<section><h2>Treinos</h2><div class="card"><p data-txt="treino_home">Arena Ribamar, a partir das 18h50, com encerramento às 22h00. Às quintas-feiras, das 18h50 às 21h30.</p><a class="btn" href="#info">Ver mensalidades e uniformes</a></div></section>
+<section><h2>Treinos</h2><div class="card"><p data-txt="treino_home">Arena Ribamar, a partir das 18h50, com encerramento às 22h00. Às quintas-feiras, das 18h50 às 21h30.</p><div class="locais" id="home-locais"></div><a class="btn" href="#info">Ver mensalidades e uniformes</a></div></section>
 <div class="band" data-frase="6"></div>
 <section><h2>Próximos jogos</h2><div class="empty" id="home-jogos"><b>Sem jogos marcados</b>Os próximos jogos do IDE aparecem aqui.</div></section>
 <section><h2>Eventos</h2><div class="empty" id="home-eventos"><b>Sem eventos por enquanto</b>Novos eventos serão divulgados aqui.</div></section>
 <section><h2>Notícias recentes</h2><div class="empty" id="home-noticias"><b>Sem notícias por enquanto</b>As novidades do IDE aparecem aqui.</div></section>
+<section id="home-dep-s" hidden><h2>Quem conhece, recomenda</h2><div class="dep-g" id="home-dep"></div></section>
+<section id="home-vid-s" hidden><h2>Vídeos</h2><div class="vid-g" id="home-vid"></div><p class="ig-follow" hidden><a class="btn alt" target="_blank" rel="noopener">Siga o IDE no Instagram</a></p></section>
 <div class="band" data-frase="9"></div>
-<section><h2>Patrocinadores</h2><div class="empty" id="home-patro"><b>Quer apoiar o IDE?</b>Fale com a direção para se tornar patrocinador.</div></section>
+<section class="doar-box" hidden><div class="card doar"><div><h2>Ajude com qualquer valor</h2><p data-txt="doacao_texto">Sua doação vira bola, uniforme, transporte para jogos e oportunidade para crianças e adolescentes. Doe qualquer valor por Pix.</p></div><button class="btn" type="button" onclick="doar()">Doar com Pix</button></div></section>
+<section><h2>Patrocinadores</h2><div class="empty" id="home-patro"><b>Quer apoiar o IDE?</b>Fale com a direção para se tornar patrocinador.</div><div class="card patro-cta"><div><h3>Quer ver sua marca aqui?</h3><p class="note">Patrocinadores aparecem nesta página com logo, WhatsApp e Instagram.</p></div><a class="btn" href="#patrocinio">Seja patrocinador</a></div></section>
 </div>
 
 <div class="view" id="v-novasenha"><div class="login-layout"><div class="login-intro"><span class="eyebrow">NOVA SENHA</span><h2>Crie uma nova senha</h2><p>Escolha uma senha com 8 ou mais caracteres.</p></div><form class="card login-card" onsubmit="return novaSenha(event)"><h3>Nova senha</h3><label for="ns_p">Nova senha</label><input id="ns_p" type="password" autocomplete="new-password" minlength="8" required><label for="ns_p2">Repita a senha</label><input id="ns_p2" type="password" autocomplete="new-password" minlength="8" required><p class="note login-message" id="ns_m" role="alert"></p><button class="btn login-submit">Salvar nova senha</button></form></div></div>
@@ -61,13 +65,13 @@
 <div class="card"><h3>Quintas-feiras</h3><p data-txt="info_quinta">Das 18h50 às 21h30.</p></div>
 </div>
 <p class="note" data-txt="info_nota" style="margin-top:10px">Dúvidas sobre dias e horários de cada categoria? Fale com o IDE.</p>
-<div id="pub-treinos"></div><section><h3>Mensalidades</h3><div class="empty"><b>Mensalidades</b><span data-txt="info_mensal">Consulte os valores e o vencimento com a secretaria ou veja a aba Pagamentos.</span></div></section>
+<section id="info-mapa-s" hidden><h3>Onde treinamos</h3><div class="mapa-g" id="info-mapa"></div></section><div id="pub-treinos"></div><section><h3>Mensalidades</h3><div class="empty"><b>Mensalidades</b><span data-txt="info_mensal">Consulte os valores e o vencimento com a secretaria ou veja a aba Pagamentos.</span></div></section>
 <section><h3>Uniformes</h3><div class="empty"><b>Uniformes</b><span data-txt="info_unif">Veja os itens e os valores na aba Loja ou fale com a secretaria.</span></div></section></div>
 
 <div class="view" id="v-jogos"><h2>Jogos e competições</h2><div class="empty" id="pub-jogos"><b>Sem partidas marcadas</b>O calendário e os resultados aparecem aqui.</div></div>
 <div class="view" id="v-noticias"><h2>Notícias</h2><div class="empty" id="pub-noticias"><b>Sem notícias</b>As novidades do IDE aparecem aqui.</div></div>
 
-<div class="view" id="v-galeria"><h2>Galeria</h2><p class="note">Toque em uma foto para ampliar. Fotos de menores só devem ficar públicas com autorização do responsável.</p><div class="gal"></div></div>
+<div class="view" id="v-galeria"><h2>Galeria</h2><p class="note">Toque em uma foto para ampliar. Fotos de menores só devem ficar públicas com autorização do responsável.</p><div class="gal"></div><section id="gal-vid-s" hidden><h3>Vídeos</h3><div class="vid-g" id="gal-vid"></div></section></div>
 <dialog id="lb"><img id="lbi" alt=""><button type="button" class="btn" id="lbx">Fechar</button></dialog>
 
 <div class="view" id="v-privacidade"><h2>Política de privacidade</h2>
@@ -106,7 +110,13 @@
 <div class="view" id="v-loja"><h2>Loja</h2><div id="pub-loja"><div class="empty"><b>Loja em breve</b>Os produtos do IDE aparecem aqui.</div></div></div>
 
 <div class="view" id="v-socio"><h2>Seja sócio</h2><p class="note" data-txt="socio_intro">Apoie o IDE e ajude a transformar vidas pelo esporte. Fale com a direção para conhecer os planos.</p>
-<div class="grid"><div class="card"><h3 data-txt="socio_1_nome">Sócio apoiador</h3><p class="note" data-txt="socio_1">Fale com a direção para conhecer o valor e os benefícios.</p></div><div class="card"><h3 data-txt="socio_2_nome">Sócio colaborador</h3><p class="note" data-txt="socio_2">Fale com a direção para conhecer o valor e os benefícios.</p></div><div class="card"><h3 data-txt="socio_3_nome">Sócio benemérito</h3><p class="note" data-txt="socio_3">Fale com a direção para conhecer o valor e os benefícios.</p></div></div><p style="margin-top:14px"><a class="btn" id="socio-wa" href="#clube" hidden>Quero ser sócio: falar pelo WhatsApp</a></p></div>
+<div class="grid"><div class="card"><h3 data-txt="socio_1_nome">Sócio apoiador</h3><p class="note" data-txt="socio_1">Fale com a direção para conhecer o valor e os benefícios.</p></div><div class="card"><h3 data-txt="socio_2_nome">Sócio colaborador</h3><p class="note" data-txt="socio_2">Fale com a direção para conhecer o valor e os benefícios.</p></div><div class="card"><h3 data-txt="socio_3_nome">Sócio benemérito</h3><p class="note" data-txt="socio_3">Fale com a direção para conhecer o valor e os benefícios.</p></div></div><p style="margin-top:14px"><a class="btn" id="socio-wa" href="#clube" hidden>Quero ser sócio: falar pelo WhatsApp</a></p><div class="card doar doar-box" hidden style="margin-top:18px"><div><h3>Prefere doar uma vez?</h3><p class="note">Doe qualquer valor por Pix, sem compromisso mensal.</p></div><button class="btn" type="button" onclick="doar()">Doar com Pix</button></div></div>
+
+<div class="view" id="v-patrocinio"><h2>Seja patrocinador</h2><p data-txt="patro_intro">Associe sua marca a um projeto que transforma vidas pelo esporte em Valparaíso de Goiás e no Entorno do DF. Escolha a cota que combina com sua empresa e fale com a direção.</p>
+<div class="grid"><div class="card cota"><h3 data-txt="cota_1_nome">Patrocinador master</h3><p class="note" data-txt="cota_1">Fale com a direção para conhecer o valor e as contrapartidas.</p></div><div class="card cota"><h3 data-txt="cota_2_nome">Patrocinador oficial</h3><p class="note" data-txt="cota_2">Fale com a direção para conhecer o valor e as contrapartidas.</p></div><div class="card cota"><h3 data-txt="cota_3_nome">Apoiador</h3><p class="note" data-txt="cota_3">Fale com a direção para conhecer o valor e as contrapartidas.</p></div></div>
+<div class="card" style="margin-top:14px"><h3>Todo patrocinador ganha</h3><p class="note">Logo em destaque na página inicial do site, com botões para o WhatsApp e o Instagram da sua empresa.</p></div>
+<div class="row"><a class="btn" id="patro-wa" href="#clube" hidden>Quero patrocinar: falar pelo WhatsApp</a><a class="btn alt" href="#inicio">Ver patrocinadores atuais</a></div>
+<div class="card doar doar-box" hidden style="margin-top:18px"><div><h3>Quer ajudar sem ser patrocinador?</h3><p class="note">Doe qualquer valor por Pix.</p></div><button class="btn" type="button" onclick="doar()">Doar com Pix</button></div></div>
 
 <div class="view" id="v-matricula"><h2>Pré-matrícula</h2>
 <p class="note">O que você preencher fica salvo automaticamente: se sair no meio, volte aqui e continue de onde parou.</p><div class="card rasc" id="rasc" role="status" hidden></div>
@@ -114,6 +124,7 @@
 <div class="row"><button class="btn alt" id="bp" type="button">Voltar</button><button class="btn" id="bn" type="button">Continuar</button></div></form>
 <p class="note" id="fm"></p></div>
 
+<div hidden id="cfg"><span data-txt="ano_fundacao">2017</span><span data-txt="instagram_ide"></span><span data-txt="local_1_nome">Arena Ribamar</span><span data-txt="local_1_end"></span><span data-txt="local_2_nome">Ginásio Leão</span><span data-txt="local_2_end"></span></div>
 <div class="view" id="v-adm"><h2>Painel administrativo</h2>
 <div id="aw"><div class="row" style="margin:0 0 12px"><button class="btn alt" onclick="logout()">Sair</button></div><div class="adm"><div class="side" id="side"></div><div id="adp"></div></div></div></div>
 
