@@ -195,3 +195,30 @@ main a:not(.btn):not(.gi),footer a{color:var(--pri)}
 @media(max-width:560px){.cao-btn{width:88px;height:88px}.cao-dica{right:76px}.cao-pnl{max-height:70vh}}
 @media(prefers-reduced-motion:reduce){.cao *{animation:none!important}}
 .cao-top,.cao-st,.cao-acoes,.cao-faq,.cao-form{flex:none}
+
+/* Patrocinadores: logos grandes e redondas, com WhatsApp e Instagram */
+#home-patro:not(.empty){display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card.patro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 18px}
+.patro-logo{width:170px;height:170px;border-radius:50%;overflow:hidden;background:#fff;border:4px solid var(--acc);box-shadow:0 6px 20px rgba(0,0,0,.18);flex:none}
+.patro-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.patro-info{width:100%;display:flex;flex-direction:column;align-items:center;flex:1}.patro-info h3{margin-bottom:4px;font-size:1.5rem}.patro-info .note{margin:8px 0 0}
+.patro-ac{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:14px;width:100%}.patro-ac .btn{text-align:center}
+.patro-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border:2px dashed var(--acc)}.patro-cta h3{margin:0 0 4px}.patro-cta p{margin:0}
+/* Números do projeto */
+.nums-g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.num{background:var(--hd);color:#fff;border-radius:12px;padding:18px 16px;border-bottom:4px solid var(--acc)}.num b{display:block;font:800 3rem/1 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--acc)}.num span{font-size:.95rem;opacity:.9}
+/* Locais de treino */
+.locais{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.mapa-g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.mapa{width:100%;height:240px;border:0;border-radius:8px;margin:6px 0 10px;display:block}
+/* Doação */
+.card.doar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-left:5px solid var(--acc)}.card.doar h2,.card.doar h3{margin:0 0 4px}.card.doar p{margin:0;max-width:60ch}
+/* Depoimentos */
+.dep-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card.dep{margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:14px}.dep blockquote{margin:0;font:1.05rem/1.5 Georgia,'Times New Roman',serif}
+.dep figcaption{display:flex;align-items:center;gap:10px}.dep figcaption img,.dep-i{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.dep-i{display:grid;place-items:center;background:var(--acc);color:#1b1500;font-weight:700}.dep small{display:block;color:var(--mut)}
+/* Vídeos */
+.vid-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}.card.vid{padding:10px}.card.vid h3{margin:10px 4px 2px;font-size:1.1rem}
+.vid-f{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}.vid-f.ig{aspect-ratio:auto;height:560px;background:#fff}.vid-f iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ig-follow{margin-top:12px}
+/* Compartilhar */
+.btn.share{margin-top:8px;padding:7px 12px;font-size:.88rem;min-height:0}
