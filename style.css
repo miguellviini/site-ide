@@ -313,3 +313,7 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .wa-float{animation:wapulse 2.6s ease-in-out 2s 3}@keyframes wapulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 0 rgba(37,211,102,.55)}50%{box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 14px rgba(37,211,102,0)}}
 .carta:hover .c-in{transform:translateY(-4px) rotateX(4deg)}.carta.vira:hover .c-in{transform:rotateY(180deg)}
 }
+/* Topo: fotos se alternando, foto principal com mais tempo */
+.hero.com-foto::before{background:linear-gradient(180deg,rgba(17,19,22,.25) 0%,rgba(17,19,22,.55) 45%,rgba(17,19,22,.92) 100%)!important;animation:none!important}
+.hb{position:absolute;inset:0;z-index:-2;background:center 35%/cover no-repeat;opacity:0;transition:opacity 1.4s ease}.hb.on{opacity:1}
+@media(prefers-reduced-motion:no-preference){.hb.on{animation:kenburns 12s ease-out forwards}}
