@@ -317,3 +317,21 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .hero.com-foto::before{background:linear-gradient(180deg,rgba(17,19,22,.25) 0%,rgba(17,19,22,.55) 45%,rgba(17,19,22,.92) 100%)!important;animation:none!important}
 .hb{position:absolute;inset:0;z-index:-2;background:center 35%/cover no-repeat;opacity:0;transition:opacity .7s ease}.hb.on{opacity:1}
 @media(prefers-reduced-motion:no-preference){.hb.on{animation:kenburns 12s ease-out forwards}}
+/* Resultados, campanha e tabela dos campeonatos */
+.res{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;margin-right:8px;vertical-align:2px}
+.res-v{background:#1f9d55;color:#fff}.res-e{background:#8a949b;color:#fff}.res-d{background:#c0392b;color:#fff}
+.jog-res{margin-bottom:14px}.camp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 8px}
+.camp div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.camp b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;line-height:1;color:var(--pri)}.camp span{font-size:.78rem;color:var(--mut)}
+@media(max-width:620px){.camp{grid-template-columns:repeat(3,1fr)}}
+.fxs{display:inline-flex;gap:4px;vertical-align:middle}.fx{font-style:normal;font-weight:700;font-size:.75rem;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff}
+.fx-v{background:#1f9d55}.fx-e{background:#8a949b}.fx-d{background:#c0392b}
+#tab-camp{margin-top:16px}.tc{margin-bottom:12px}.tc-t{display:block;margin-bottom:6px}
+.tab-c tr:nth-child(2) td{font-weight:400;color:inherit}.tab-c th{font-size:.8rem;color:var(--mut)}.tab-c td:nth-child(n+3),.tab-c th:nth-child(n+3){text-align:center}
+.tab-c tr.ide td{background:color-mix(in srgb,var(--acc) 18%,transparent);font-weight:700}
+/* Voluntário */
+.vol-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 14px}.vol-g .card p{margin:4px 0 0}
+/* Instalar app */
+.ft-inst{margin-top:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
+.inst-ios{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px}.inst-ios[hidden]{display:none}
+.inst-ios .card{max-width:420px;width:100%}.inst-ios ol{padding-left:20px;margin:8px 0 14px}.inst-ios li{margin:6px 0}
