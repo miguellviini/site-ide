@@ -232,3 +232,47 @@ main a:not(.btn):not(.gi),footer a{color:var(--pri)}
 a.card.mat,.card.mat{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}.mat small{color:var(--mut)}.mat .badge{align-self:flex-start;margin-top:4px}.mat-go{margin-top:auto;padding-top:6px;color:var(--pri);font-weight:600;font-size:.9rem}a.card.mat:hover{border-color:var(--acc)}main a.card.mat{color:var(--ink)}
 /* Contato e mensalidade */
 .ct-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mval{display:block;margin:4px 0 6px;color:var(--ink)}
+/* Topo com foto real */
+.hero.com-foto{background-size:cover;background-position:center 35%;min-height:min(78vh,560px)}
+.hero.com-foto h1,.hero.com-foto p{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+/* Próximo jogo */
+.prox{margin-top:18px;background:linear-gradient(120deg,var(--hd) 0 62%,var(--pri) 62% 100%);color:#fff;border-radius:14px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.prox h2{margin:6px 0 4px;font-size:clamp(1.7rem,5vw,2.4rem)}.prox h2 small{font-size:.6em;opacity:.7}.prox p{margin:0 0 10px;opacity:.9}.prox .eyebrow{color:var(--acc)}
+.prox .btn.alt{color:#fff;border-color:rgba(255,255,255,.7)}.prox .btn.share{margin-top:0}
+.prox-cd{display:flex;gap:8px}.prox-cd div{background:rgba(0,0,0,.28);border-radius:10px;padding:10px 12px;min-width:68px;text-align:center}.prox-cd b{display:block;font:800 2.2rem/1 'Barlow Condensed','Arial Narrow',sans-serif;color:var(--acc)}.prox-cd span{font-size:.8rem;opacity:.85}
+/* Faixa de patrocinadores (todas as páginas) */
+.patro-faixa{max-width:1100px;margin:0 auto;padding:6px 16px 22px;text-align:center}.patro-faixa p{margin:0 0 8px;font:700 .8rem/1 'Source Sans 3',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.pf-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.pf-track{display:flex;gap:26px;width:max-content;animation:pfrola 38s linear infinite}.pf-win:hover .pf-track{animation-play-state:paused}
+.pf-track a{flex:none;display:block;width:78px;height:78px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid var(--acc)}.pf-track img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes pfrola{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.pf-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto}}
+/* Rodapé completo */
+footer{text-align:left;background:var(--hd);color:#e9ece9;border-top:4px solid var(--acc);padding:30px 16px 18px}
+.ft{max-width:1100px;margin:auto;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.ft>div{display:flex;flex-direction:column;gap:2px}.ft b{color:#fff;margin-bottom:4px}
+footer .ft a{color:#e9ece9;padding:6px 0;min-height:36px;text-decoration:none}footer .ft a:hover{color:var(--acc);text-decoration:underline}
+.ft-b{flex-direction:row!important;align-items:center;align-self:start;gap:12px!important}.ft-b span{display:block;font-size:.88rem;opacity:.8}.ft-ct{display:flex;flex-direction:column}
+.ft-c{max-width:1100px;margin:18px auto 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:.85rem;opacity:.75;text-align:center}
+/* WhatsApp flutuante */
+.wa-float{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:59;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .18s}
+.wa-float:hover{transform:scale(1.07)}.wa-float.off,.wa-float[hidden]{display:none}
+/* Galeria em mosaico */
+.gal-f{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.gal-f .chip.on{background:var(--acc);border-color:var(--acc);color:#1b1500}
+.gal.mosaico{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));grid-auto-rows:160px;grid-auto-flow:dense}
+.gal.mosaico .gi{aspect-ratio:auto;position:relative}.gal.mosaico .gi[hidden]{display:none}
+@media(min-width:620px){.gal.mosaico .gi:nth-child(6n+1){grid-column:span 2;grid-row:span 2}.gal.mosaico .gi:nth-child(6n+4){grid-row:span 2}}
+.gi-l{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:.85rem;text-align:left;opacity:0;transition:opacity .2s}.gi:hover .gi-l,.gi:focus-visible .gi-l{opacity:1}
+@media(hover:none){.gi-l{opacity:1}}
+/* Notícia própria */
+.not-c h3 a{color:inherit;text-decoration:none}.not-c h3 a:hover{text-decoration:underline}.not-img img{width:100%;border-radius:8px;margin-bottom:8px;display:block;max-height:340px;object-fit:cover}
+.not-art{max-width:760px}.not-foto{width:100%;border-radius:10px;margin-bottom:12px}.not-t{font-size:clamp(2rem,6vw,3rem);margin:10px 0 4px}.not-tx p{font-size:1.08rem;line-height:1.7}
+/* Artilharia */
+.artil{width:100%;border-collapse:collapse}.artil th,.artil td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}.artil tr:nth-child(2) td{font-weight:700;color:var(--pri)}
+/* Inscrição */
+.insc{max-width:720px;margin-top:12px}.insc-ab{border-left:5px solid var(--acc);max-width:720px}.consent{font-weight:400;display:flex;gap:8px;align-items:flex-start;margin:14px 0}.consent input{margin-top:4px}
+/* Loja: pedido */
+.ped{margin-top:10px;display:flex;flex-direction:column;gap:8px}.ped-r{display:flex;gap:8px}.ped-r label{margin:0;flex:1;font-size:.85rem}.ped-r input,.ped-r select{padding:8px}
+/* Boletim */
+.bol{width:100%;border-collapse:collapse;font-size:.92rem}.bol th,.bol td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+@media print{body.printing *{visibility:hidden}body.printing .print-alvo,body.printing .print-alvo *{visibility:visible}body.printing .print-alvo{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none}body.printing .print-alvo::before{content:attr(data-titulo);visibility:visible;display:block;font:700 16px/1.3 sans-serif;margin-bottom:12px}body.printing .no-print{display:none}body.printing .wa-float,body.printing .cao{display:none}}
