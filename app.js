@@ -334,7 +334,7 @@ const rr=rs&&rs.data&&rs.data[0];
 fill('pub-transp',`<div class="grid"><div class="card"><h3>Total arrecadado</h3><p>${brl(Number(rr?rr.entradas:0))}</p></div><div class="card"><h3>Total investido</h3><p>${brl(Number(rr?rr.saidas:0))}</p></div></div>`+(td.length?'<h3 style="margin-top:14px">Relatórios</h3>'+td.map(d=>`<div class="card" style="margin-bottom:8px"><b>${d.link?`<a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.titulo)}</a>`:esc(d.titulo)}</b> <span class="note">${d.ano||''}</span></div>`).join(''):''));
 fill('pub-loja',lj.length?`<div class="grid">${lj.map((p,i)=>`<div class="card">${p.foto_path?`<img src="${pu(p.foto_path)}" alt="${esc(p.nome)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:8px">`:''}<h3>${esc(p.nome)}</h3><p class="price">${p.preco!=null?brl(Number(p.preco)):'Consulte'}</p><p class="note">${esc(p.descricao||'')}</p>${lojaPed(p,i)}</div>`).join('')}</div>`:'');LOJA=lj;
 const gal=document.querySelector('.gal');if(gal){gal.classList.add('mosaico');gal.querySelectorAll('.dyn').forEach(e=>e.remove());gal.insertAdjacentHTML('afterbegin',ga.map(x=>`<button type="button" class="gi dyn" data-al="${esc(String(x.album||'').trim())}" aria-label="Ampliar: ${esc(x.legenda||'foto do IDE')}"><img loading="lazy" src="${pu(x.foto_path)}" alt="${esc(x.legenda||'Foto do IDE')}">${x.legenda?`<span class="gi-l">${esc(x.legenda)}</span>`:''}</button>`).join(''));galFiltros(ga)}
-heroFoto(ga.find(x=>x.destaque));
+heroFoto(ga.find(x=>x.destaque),ga);
 }catch(e){console.error('pubLoad',e)}document.body.classList.remove('carregando');revela()}
 // Novidades: compartilhar, números, locais, depoimentos, vídeos e doação
 const SITE='https://www.ideesporte.com/';
@@ -381,7 +381,16 @@ function contaNums(){const bs=[...document.querySelectorAll('#num-g b[data-n]')]
 bs.forEach(b=>b.textContent='0');const io=new IntersectionObserver(es=>{es.forEach(en=>{if(!en.isIntersecting)return;io.unobserve(en.target);const b=en.target,n=+b.dataset.n,t0=performance.now(),dur=1200;const st=now=>{const p=Math.min(1,(now-t0)/dur);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})},{threshold:.4});bs.forEach(b=>io.observe(b))}
 function faixaPatro(pa){const f=$('#patro-faixa'),tr=$('#pf-track');if(!f||!tr)return;const L=(pa||[]).filter(x=>x.logo_path);f.hidden=!L.length;if(!L.length)return;
 const it=x=>`<a href="#inicio" onclick="setTimeout(()=>document.getElementById('home-patro').scrollIntoView({behavior:'smooth'}),60)" title="${esc(x.nome)}"><img src="${pu(x.logo_path)}" alt="${esc(x.nome)}"></a>`,um=L.map(it).join('');let rep=um;while(rep.split('<a ').length-1<8)rep+=um;tr.innerHTML=rep+rep}
-function heroFoto(x){const h=$('#hero');if(!h)return;if(!x||!x.foto_path){h.classList.remove('com-foto');h.style.backgroundImage='';h.style.removeProperty('--hero-img');return}h.classList.add('com-foto');h.style.backgroundImage='none';h.style.setProperty('--hero-img',`linear-gradient(180deg,rgba(17,19,22,.25) 0%,rgba(17,19,22,.55) 45%,rgba(17,19,22,.92) 100%),url("${pu(x.foto_path)}")`)}
+let HS={t:null,lista:[],i:0,cam:null};
+function heroFoto(x,ga){const h=$('#hero');if(!h)return;clearTimeout(HS.t);h.querySelectorAll('.hb').forEach(e=>e.remove());h.style.removeProperty('--hero-img');
+const fotos=(ga||[]).filter(g=>g.foto_path),prin=x&&x.foto_path?x:fotos[0];if(!prin){h.classList.remove('com-foto');h.style.backgroundImage='';return}
+h.classList.add('com-foto');h.style.backgroundImage='none';const outras=fotos.filter(g=>g.foto_path!==prin.foto_path);
+HS.cam=[0,1].map(()=>{const d=document.createElement('div');d.className='hb';d.setAttribute('aria-hidden','true');h.prepend(d);return d});
+HS.lista=outras;HS.i=0;let atual=0,seq=0;
+const mostra=(f,ms)=>{const prox=HS.cam[1-atual];prox.style.backgroundImage=`url("${pu(f.foto_path)}")`;prox.classList.remove('on');void prox.offsetWidth;prox.classList.add('on');HS.cam[atual].classList.remove('on');atual=1-atual;
+const nx=proxima();if(nx){const im=new Image();im.src=pu(nx.f.foto_path)}HS.t=setTimeout(()=>{const n=proxima(true);if(n)mostra(n.f,n.ms)},ms)};
+const proxima=(av)=>{if(!MOV||!outras.length)return null;let r;if(seq%4===0)r={f:prin,ms:10000};else{r={f:outras[HS.i%outras.length],ms:5000};if(av)HS.i++}if(av)seq++;return r};
+seq=1;mostra(prin,10000)}
 function galFiltros(ga){const f=$('#gal-f');if(!f)return;const al=[...new Set(ga.map(x=>String(x.album||'').trim()).filter(Boolean))];f.hidden=al.length<2;if(al.length<2){f.innerHTML='';return}
 f.innerHTML=['Todas',...al].map((a,i)=>`<button type="button" class="chip${i?'':' on'}" data-al="${i?esc(a):''}">${esc(a)}</button>`).join('');
 f.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;f.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));const v=b.dataset.al;document.querySelectorAll('.gal .gi').forEach(g=>g.hidden=!!v&&g.dataset.al!==v)}}
