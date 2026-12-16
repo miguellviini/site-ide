@@ -335,3 +335,10 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .ft-inst{margin-top:8px;background:transparent;border:1px solid currentColor;color:inherit;border-radius:99px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;text-align:left}
 .inst-ios{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px}.inst-ios[hidden]{display:none}
 .inst-ios .card{max-width:420px;width:100%}.inst-ios ol{padding-left:20px;margin:8px 0 14px}.inst-ios li{margin:6px 0}
+/* Vitrine dos pais */
+.vit-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:10px 0}
+.vit-c{display:flex;flex-direction:column;gap:6px}.vit-c h3{margin:2px 0 0}.vit-c p{margin:0}.vit-c .row{margin-top:auto;padding-top:6px}
+.vit-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--line)}
+.vit-sem{display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:3.4rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pri),#0f1815)}
+.vit-cta{margin-top:16px}.vit-meu{margin-top:12px}.vit-li{padding:8px 0;border-bottom:1px solid var(--line)}.vit-meu .insc{margin-top:10px}
+.ok-msg{color:#1f9d55;font-weight:600}
