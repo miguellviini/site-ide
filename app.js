@@ -146,7 +146,7 @@ if(!['admin','secretaria','treinador'].includes(PAPEL)){el.innerHTML='<div class
 const {data,error}=await sb.from('matriculas').select('*').order('criado',{ascending:false});
 if(error){el.innerHTML='<div class="empty"><b>Erro ao carregar</b>'+esc(error.message)+'</div>';return}MAT=data.map(mapM);renderMat()}
 function renderMat(){const m=sel&&MAT.find(x=>x.id===sel);if(m)return det(m);sel=null;
-$('#adp').innerHTML=`<h3>Matrículas</h3><div class="row" style="margin:0 0 10px;align-items:end"><label style="flex:1;min-width:180px">Buscar<input value="${esc(MF.q)}" placeholder="Nome, protocolo ou categoria" oninput="MF.q=this.value;mRows()"></label><label style="width:auto"><input type="checkbox" style="width:auto" ${MF.arq?'checked':''} onchange="MF.arq=this.checked;renderMat()"> Ver arquivadas</label>${['admin','secretaria'].includes(PAPEL)?'<button class="btn alt" onclick="expM()">Exportar planilha</button>':''}</div><div id="mrows"></div>`;mRows()}
+$('#adp').innerHTML=`<h3>Matrículas</h3><div class="row" style="margin:0 0 10px;align-items:end"><label style="flex:1;min-width:180px">Buscar<input value="${esc(MF.q)}" placeholder="Nome, protocolo ou categoria" oninput="MF.q=this.value;mRows()"></label><label style="width:auto"><input type="checkbox" style="width:auto" ${MF.arq?'checked':''} onchange="MF.arq=this.checked;renderMat()"> Ver arquivadas</label>${['admin','secretaria'].includes(PAPEL)?'<button class="btn alt" onclick="expM()">Exportar planilha</button><button class="btn alt" onclick="cartLote(this)">🖨️ Imprimir carteirinhas</button>':''}</div><div id="mrows"></div>`;mRows()}
 function mRows(){const q=MF.q.toLowerCase(),L=MAT.filter(x=>(MF.arq?x.status==='Arquivada':x.status!=='Arquivada')&&(!q||(x.nome+' '+x.proto+' '+(x.cat||'')).toLowerCase().includes(q)));
 $('#mrows').innerHTML=L.length?`<div class="scroll"><table><tr><th>Protocolo</th><th>Atleta</th><th>Categoria</th><th>Status</th></tr>${L.map(x=>`<tr style="cursor:pointer" onclick="sel='${esc(x.id)}';renderMat()"><td>${esc(x.proto)}</td><td>${esc(x.nome)}</td><td>${esc(x.cat||'—')}</td><td><span class="badge">${esc(x.status)}</span></td></tr>`).join('')}</table></div><p class="note">${L.length} matrícula(s). Toque em uma linha para ver os dados.</p>`:'<div class="empty"><b>Nenhuma matrícula</b>'+(MAT.length?'Nada encontrado com esse filtro.':'As pré-matrículas enviadas pelo formulário aparecem aqui.')+'</div>'}
 function expM(){if(!confirm('A planilha contém CPF, RG e contatos de menores e responsáveis (dados pessoais protegidos pela LGPD). Guarde em local seguro e não compartilhe. Baixar?'))return;
@@ -990,36 +990,35 @@ function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);
 function spaced(x,t,X,Y,sp){let cx=X;for(const ch of t){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp}return cx-X}
 function wrap(x,t,maxW,maxL){const ws=t.split(/\s+/),L=[];let l='';for(const w of ws){const n=l?l+' '+w:w;if(x.measureText(n).width>maxW&&l){L.push(l);l=w}else l=n}if(l)L.push(l);if(L.length>maxL){L.length=maxL;let z=L[maxL-1];while(x.measureText(z+'…').width>maxW&&z.length)z=z.slice(0,-1);L[maxL-1]=z+'…'}return L}
 async function cartFontes(){try{await Promise.all(["800 40px 'Barlow Condensed'","600 40px 'Barlow Condensed'","600 40px 'Source Sans 3'","400 40px 'Source Sans 3'"].map(f=>document.fonts.load(f)))}catch(_){}}
-function cartFundo(x,sh,W,H,k,lado){const g=x.createRadialGradient(W*.3,H*.35,0,W*.5,H*.5,W*.75);g.addColorStop(0,'#34363a');g.addColorStop(1,'#141517');x.fillStyle=g;x.fillRect(0,0,W,H);
-x.save();x.globalAlpha=.05;x.strokeStyle='#fff';x.lineWidth=1.2*k;for(let i=-H;i<W;i+=14*k){x.beginPath();x.moveTo(i,H);x.lineTo(i+H,0);x.stroke()}x.restore();
-if(sh&&lado==='f'){x.save();x.globalAlpha=.13;x.imageSmoothingQuality='high';const s=250*k;x.drawImage(sh,K_B+K_W*.70-s/2,K_B+K_H*.5-s/2,s,s);x.restore()}
-x.fillStyle='rgba(200,32,42,.9)';x.fillRect(K_B+K_W*.8,0,K_W*.06,H);x.fillStyle='#f2a51a';x.fillRect(K_B+K_W*.86,0,K_W*.008,H)}
-async function cartDesenha(m,lado){await cartFontes();const W=K_W+2*K_B,H=K_H+2*K_B,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=K_W/440,o=K_B,
-[sh,ft]=await Promise.all([cartImg(document.querySelector('.shield').src),lado==='f'?cartImg(m.foto):null]),acc='#f2a51a',ano=new Date().getFullYear();
-x.textBaseline='alphabetic';x.imageSmoothingQuality='high';cartFundo(x,sh,W,H,k,lado);
+function cartFundo(x,sh,W,H,k,lado){x.fillStyle='#fff';x.fillRect(0,0,W,H);
+if(sh&&lado==='f'){x.save();x.globalAlpha=.07;x.imageSmoothingQuality='high';const s=250*k;x.drawImage(sh,K_B+K_W*.70-s/2,K_B+K_H*.46-s/2,s,s);x.restore()}
+x.fillStyle='#c8202a';x.fillRect(K_B+K_W*.8,0,K_W*.06,H);x.fillStyle='#f2a51a';x.fillRect(K_B+K_W*.86,0,K_W*.008,H)}
+function cartRodape(x,W,H,k,o){const fh=30*k,fy=o+K_H-fh;x.fillStyle='#111214';x.fillRect(0,fy,W,H-fy);x.fillStyle='#f2a51a';x.fillRect(0,fy,W,2*k);return fy}
+async function cartDesenha(m,lado,esc_){await cartFontes();const W=K_W+2*K_B,H=K_H+2*K_B,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=K_W/440,o=K_B,
+[sh,ft]=await Promise.all([cartImg(document.querySelector('.shield').src),lado==='f'?cartImg(m.foto):null]),acc='#f2a51a',ouro='#b97800',tx1='#151618',tx2='#5d6166';
+x.textBaseline='alphabetic';x.imageSmoothingQuality='high';cartFundo(x,sh,W,H,k,lado);const fy=cartRodape(x,W,H,k,o);
 if(lado==='f'){
- if(sh){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8*k;x.drawImage(sh,o+12*k,o+10*k,46*k,46*k);x.restore()}
- x.fillStyle='#fff';x.font=`800 ${19*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO DF E ENTORNO',o+66*k,o+31*k);
- x.fillStyle=acc;x.font=`600 ${11.5*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'CARTEIRINHA DO ATLETA',o+66*k,o+47*k,1.4*k);
- const fh=30*k,fy=o+K_H-fh;x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,fy,W,H-fy);x.fillStyle=acc;x.fillRect(0,fy,W,2*k);
+ if(sh)x.drawImage(sh,o+12*k,o+10*k,46*k,46*k);
+ x.fillStyle=tx1;x.font=`800 ${19*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO DF E ENTORNO',o+66*k,o+31*k);
+ x.fillStyle=ouro;x.font=`600 ${11.5*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'CARTEIRINHA DO ATLETA',o+66*k,o+47*k,1.4*k);
  x.fillStyle='#fff';x.font=`600 ${11*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(m.proto?'Matrícula '+m.proto:'Atleta do IDE',o+14*k,fy+20*k);x.textAlign='right';x.fillText('ideesporte.com',o+K_W-14*k,fy+20*k);x.textAlign='left';
- const pw=88*k,ph=110*k,px=o+14*k,py=fy-12*k-ph;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14*k;rr(x,px,py,pw,ph,10*k);x.fillStyle=acc;x.fill();x.restore();
- x.save();rr(x,px+3*k,py+3*k,pw-6*k,ph-6*k,8*k);x.clip();if(ft)cover(x,ft,px+3*k,py+3*k,pw-6*k,ph-6*k,.3);else{x.fillStyle='#55585c';x.fillRect(px,py,pw,ph);x.fillStyle='#fff';x.font=`600 ${12*k}px 'Source Sans 3',Arial`;x.textAlign='center';x.fillText('Sem foto',px+pw/2,py+ph/2);x.textAlign='left'}x.restore();
- const tx=px+pw+14*k,tw=o+K_W-16*k-tx;const linhas=[['Nascimento',fd(m.nasc)],...(m.rg?[['RG',m.rg]]:[])];
- let y=py+ph;x.font=`600 ${12.5*k}px 'Source Sans 3',Arial,sans-serif`;for(let i=linhas.length-1;i>=0;i--){x.fillStyle='rgba(255,255,255,.72)';x.fillText(linhas[i][0],tx,y);x.fillStyle='#fff';x.fillText(String(linhas[i][1]),tx+78*k,y);y-=18*k}
- y-=8*k;
- const NM=String(m.nome||'').toUpperCase().trim();let L;for(const fs of [26,23,20,17]){x.font=`800 ${fs*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;L=wrap(x,NM,tw,9);if(L.length<=2&&L.every(l=>x.measureText(l).width<=tw))break}if(L.length>2)L=wrap(x,NM,tw,2);
- x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10*k;x.fillStyle='#fff';const lh=parseFloat(x.font.match(/(\d+(\.\d+)?)px/)[1])*1.02;for(let i=L.length-1;i>=0;i--){x.fillText(L[i],tx,y);y-=lh}x.restore();
+ const pw=88*k,ph=110*k,px=o+14*k,py=fy-12*k-ph;rr(x,px,py,pw,ph,10*k);x.fillStyle=acc;x.fill();
+ x.save();rr(x,px+3*k,py+3*k,pw-6*k,ph-6*k,8*k);x.clip();if(ft)cover(x,ft,px+3*k,py+3*k,pw-6*k,ph-6*k,.3);else{x.fillStyle='#eceef0';x.fillRect(px,py,pw,ph);x.fillStyle=tx2;x.font=`600 ${12*k}px 'Source Sans 3',Arial`;x.textAlign='center';x.fillText('Sem foto',px+pw/2,py+ph/2);x.textAlign='left'}x.restore();
+ const tx=px+pw+14*k,tw=o+K_W*.8-10*k-tx;const linhas=[['Nascimento',fd(m.nasc)],...(m.rg?[['RG',m.rg]]:[])];
+ let y=py+ph-2*k;x.font=`600 ${12.5*k}px 'Source Sans 3',Arial,sans-serif`;for(let i=linhas.length-1;i>=0;i--){x.fillStyle=tx2;x.fillText(linhas[i][0],tx,y);x.fillStyle=tx1;x.fillText(String(linhas[i][1]),tx+78*k,y);y-=18*k}
+ y-=8*k;const NM=String(m.nome||'').toUpperCase().trim();let L;for(const fs of [26,23,20,17]){x.font=`800 ${fs*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;L=wrap(x,NM,tw,9);if(L.length<=2&&L.every(l=>x.measureText(l).width<=tw))break}if(L.length>2)L=wrap(x,NM,tw,2);
+ x.fillStyle=tx1;const lh=parseFloat(x.font.match(/(\d+(\.\d+)?)px/)[1])*1.02;for(let i=L.length-1;i>=0;i--){x.fillText(L[i],tx,y);y-=lh}
 }else{
- const S=128*k,sx=o+18*k,sy=o+22*k;if(sh){x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18*k;x.drawImage(sh,sx,sy,S,S);x.restore()}
- const rx=sx+S+16*k;x.fillStyle='#fff';x.font=`800 ${20*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO',rx,o+42*k);x.fillText('DF E ENTORNO',rx,o+62*k);
- x.fillStyle=acc;x.font=`600 ${9.6*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'ESPORTE E CIDADANIA',rx,o+78*k,1.1*k);
+ const S=128*k,sx=o+18*k,sy=o+16*k;if(sh)x.drawImage(sh,sx,sy,S,S);
+ const rx=sx+S+16*k;x.fillStyle=tx1;x.font=`800 ${20*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO',rx,o+38*k);x.fillText('DF E ENTORNO',rx,o+58*k);
+ x.fillStyle=ouro;x.font=`600 ${9.6*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'ESPORTE E CIDADANIA',rx,o+74*k,1.1*k);
  const z=String((typeof PAY!=='undefined'&&PAY.whats)||'').replace(/\D/g,''),zf=z.length>=10?`(${z.slice(0,2)}) ${z.slice(2,-4)}-${z.slice(-4)}`:'';let ig='';try{ig=tv('instagram_ide').replace(/^@/,'')}catch(_){}
- const info=[zf&&['WhatsApp',zf],ig&&['Instagram','@'+ig],['Site','ideesporte.com']].filter(Boolean);let y=o+100*k;
- for(const [a,b] of info){x.fillStyle='rgba(255,255,255,.65)';x.font=`600 ${9*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,a.toUpperCase(),rx,y,.6*k);x.fillStyle='#fff';x.font=`600 ${12.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(b,rx,y+14*k);y+=30*k}
- x.fillStyle='rgba(255,255,255,.85)';x.font=`400 ${9.5*k}px 'Source Sans 3',Arial,sans-serif`;['Carteirinha pessoal e intransferível.','Se encontrar, por favor devolva ao IDE.'].forEach((t,i)=>x.fillText(t,o+18*k,o+K_H-56*k+i*13*k));
- x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.2*k;x.beginPath();x.moveTo(o+16*k,o+K_H-18*k);x.lineTo(o+176*k,o+K_H-18*k);x.stroke();x.fillStyle='rgba(255,255,255,.75)';x.font=`600 ${9.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText('Direção do Instituto DF e Entorno',o+16*k,o+K_H-6*k);
+ const info=[zf&&['WhatsApp',zf],ig&&['Instagram','@'+ig],['Site','ideesporte.com']].filter(Boolean);let y=o+94*k;
+ for(const [a,b] of info){x.fillStyle=tx2;x.font=`600 ${9*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,a.toUpperCase(),rx,y,.6*k);x.fillStyle=tx1;x.font=`600 ${12.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(b,rx,y+14*k);y+=28*k}
+ x.strokeStyle='#33363a';x.lineWidth=1.1*k;x.beginPath();x.moveTo(o+18*k,fy-24*k);x.lineTo(o+178*k,fy-24*k);x.stroke();x.fillStyle=tx2;x.font=`600 ${9.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText('Direção do Instituto DF e Entorno',o+18*k,fy-11*k);
+ x.fillStyle='#fff';x.font=`600 ${10*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText('Pessoal e intransferível · Se encontrar, devolva ao IDE',o+14*k,fy+20*k);
 }
+if(esc_&&esc_<1){const d=document.createElement('canvas');d.width=Math.round(W*esc_);d.height=Math.round(H*esc_);const dx=d.getContext('2d');dx.imageSmoothingQuality='high';dx.drawImage(c,0,0,d.width,d.height);return d}
 return c}
 const cartNome=m=>String(m.nome||'atleta').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
 async function cartGrafica(k,b){const m=CARTS[k];if(!m)return;const t=b.textContent;b.disabled=true;b.textContent='Gerando…';try{for(const [l,n] of [['f','frente'],['v','verso']]){const c=await cartDesenha(m,l);const bl=await new Promise(r=>c.toBlob(r,'image/png'));if(!bl)throw new Error('imagem');const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=`carteirinha-${cartNome(m)}-${n}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);await new Promise(r=>setTimeout(r,600))}b.textContent='✅ Baixado (frente e verso)'}catch(e){b.textContent='Não foi possível gerar. Tente de novo.'}setTimeout(()=>{b.disabled=false;b.textContent=t},3500)}
@@ -1029,4 +1028,17 @@ w.document.open();w.document.write(`<!doctype html><html lang="pt-BR"><head><met
 
 function cartVerso(){const sh=document.querySelector('.shield').src,z=String((typeof PAY!=='undefined'&&PAY.whats)||'').replace(/\D/g,''),zf=z.length>=10?`(${z.slice(0,2)}) ${z.slice(2,-4)}-${z.slice(-4)}`:'';let ig='';try{ig=tv('instagram_ide').replace(/^@/,'')}catch(_){}
 const info=[zf&&['WhatsApp',zf],ig&&['Instagram','@'+ig],['Site','ideesporte.com']].filter(Boolean);
-return `<div class="cart cart2 c2-v" aria-label="Verso da carteirinha"><div class="c2v-main"><img class="c2v-esc" src="${sh}" alt="Escudo do IDE"><div class="c2v-txt"><b>Instituto<br>DF e Entorno</b><span class="c2v-lema">Esporte e cidadania</span><dl>${info.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></div><div class="c2v-pe"><p>Carteirinha pessoal e intransferível.<br>Se encontrar, por favor devolva ao IDE.</p><div class="c2v-ass">Direção do Instituto DF e Entorno</div></div></div>`}
+return `<div class="cart cart2 c2-v" aria-label="Verso da carteirinha"><div class="c2v-main"><img class="c2v-esc" src="${sh}" alt="Escudo do IDE"><div class="c2v-txt"><b>Instituto<br>DF e Entorno</b><span class="c2v-lema">Esporte e cidadania</span><dl>${info.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></div><div class="c2v-ass">Direção do Instituto DF e Entorno</div><div class="c2-foot"><span>Pessoal e intransferível · Se encontrar, devolva ao IDE</span></div></div>`}
+
+// Impressão em lote: todas as matrículas aprovadas da lista atual, 8 por folha A4, frente e verso
+async function cartLote(b){const q=MF.q.toLowerCase(),L=MAT.filter(x=>x.status==='Aprovada'&&(!q||(x.nome+' '+x.proto+' '+(x.cat||'')).toLowerCase().includes(q)));
+if(!L.length){alert('Nenhuma matrícula aprovada'+(q?' com essa busca':'')+'.');return}
+if(!confirm(`Montar ${L.length} carteirinha(s) para imprimir (8 por folha A4, frente e verso)?`+(q?'\nSó as aprovadas que aparecem na busca atual.':'')))return;
+const w=window.open('','_blank');if(!w){alert('Permita janelas pop-up para imprimir.');return}w.document.write('<p style="font:16px sans-serif;padding:20px">Montando as carteirinhas…</p>');const t=b.textContent;b.disabled=true;
+try{const fr=[];let n=0;for(const m of L){b.textContent=`Montando ${++n} de ${L.length}…`;if(m.fotoPath&&!m.foto)m.foto=await sUrl(m.fotoPath);fr.push((await cartDesenha(m,'f',.5)).toDataURL('image/jpeg',.92))}
+const vs=(await cartDesenha({},'v',.5)).toDataURL('image/jpeg',.92),pg=[];for(let i=0;i<fr.length;i+=8)pg.push(fr.slice(i,i+8));
+const cel=u=>`<div class="c">${u?`<img src="${u}" alt="">`:''}</div>`;
+// verso espelhado por linha, para bater com a frente ao imprimir frente e verso (virar pela borda longa)
+const html=pg.map(p=>{const rows=[];for(let r=0;r<4;r++)rows.push([p[r*2],p[r*2+1]]);return `<section class="f">${rows.map(([a,c])=>cel(a)+cel(c)).join('')}</section><section class="f">${rows.map(([a,c])=>cel(c?vs:null)+cel(a?vs:null)).join('')}</section>`}).join('');
+w.document.open();w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Carteirinhas IDE (${L.length})</title><style>@page{size:A4;margin:0}body{margin:0}.f{width:210mm;height:297mm;box-sizing:border-box;padding:20mm 16.4mm;display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:12mm 6mm;justify-content:center;align-content:start;page-break-after:always;break-after:page}.c{width:85.6mm;height:54mm;overflow:hidden;position:relative;outline:.15mm dashed #aaa;outline-offset:.8mm}.c img{position:absolute;width:91.6mm;height:60mm;left:-3mm;top:-3mm}@media screen{body{background:#ddd}.f{background:#fff;margin:10px auto;box-shadow:0 2px 10px rgba(0,0,0,.2)}}</style></head><body>${html}<script>onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}
+catch(e){w.close();alert('Não foi possível montar as carteirinhas: '+(e.message||e))}b.disabled=false;b.textContent=t}
