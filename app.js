@@ -994,8 +994,11 @@ function cartFundo(x,sh,W,H,k,lado){x.fillStyle='#fff';x.fillRect(0,0,W,H);const
 const g=x.createRadialGradient(cx,cy,0,cx,cy,190*k);g.addColorStop(0,'rgba(242,165,26,.16)');g.addColorStop(1,'rgba(242,165,26,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
 x.save();x.strokeStyle='rgba(21,22,24,.045)';x.lineWidth=1.3*k;for(let i=-H;i<W;i+=11*k){x.beginPath();x.moveTo(i,H);x.lineTo(i+H,0);x.stroke()}x.restore();
 x.save();x.lineCap='round';[[`rgba(200,32,42,.16)`,9*k,0],[`rgba(242,165,26,.22)`,5*k,16*k]].forEach(([c,lw,d])=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.moveTo(-10*k,K_B+K_H*.92-d);x.bezierCurveTo(W*.3,K_B+K_H*.55-d,W*.55,K_B+K_H*1.05-d,W+10*k,K_B+K_H*.40-d);x.stroke()});x.restore();
+x.save();for(let gx=0;gx<W*.42;gx+=9*k)for(let gy=H;gy>H*.38;gy-=9*k){const d=Math.hypot(gx,H-gy)/(W*.42);if(d>1)continue;x.fillStyle=`rgba(21,22,24,${(.24*(1-d)).toFixed(3)})`;x.beginPath();x.arc(gx+(K_W*.02),gy,1.6*k*(1-d*.6),0,6.2832);x.fill()}x.restore();
+x.save();x.strokeStyle='rgba(242,165,26,.28)';x.lineWidth=1.2*k;[138,156,174].forEach(r=>{x.beginPath();x.arc(cx,cy,r*k,0,6.2832);x.stroke()});x.setLineDash([2*k,5*k]);x.strokeStyle='rgba(200,32,42,.25)';x.beginPath();x.arc(cx,cy,192*k,0,6.2832);x.stroke();x.restore();
+x.save();x.lineCap='round';x.strokeStyle='rgba(200,32,42,.2)';x.lineWidth=2*k;x.beginPath();x.moveTo(-10*k,K_B+K_H*.92-34*k);x.bezierCurveTo(W*.3,K_B+K_H*.55-34*k,W*.55,K_B+K_H*1.05-34*k,W+10*k,K_B+K_H*.40-34*k);x.stroke();x.restore();
 if(sh&&lado==='f'){x.save();x.globalAlpha=.17;x.imageSmoothingQuality='high';const s=250*k;x.drawImage(sh,cx-s/2,cy-s/2,s,s);x.restore()}
-x.fillStyle='#c8202a';x.fillRect(K_B+K_W*.8,0,K_W*.06,H);x.fillStyle='#f2a51a';x.fillRect(K_B+K_W*.86,0,K_W*.008,H)}
+x.fillStyle='#c8202a';x.fillRect(K_B+K_W*.8,0,K_W*.06,H);x.fillStyle='#f2a51a';x.fillRect(K_B+K_W*.86,0,K_W*.008,H);x.fillStyle='#c8202a';x.fillRect(K_B+K_W*.876,0,K_W*.014,H)}
 function cartRodape(x,W,H,k,o){const fh=30*k,fy=o+K_H-fh;x.fillStyle='#111214';x.fillRect(0,fy,W,H-fy);x.fillStyle='#f2a51a';x.fillRect(0,fy,W,2*k);return fy}
 async function cartDesenha(m,lado,esc_){await cartFontes();const W=K_W+2*K_B,H=K_H+2*K_B,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=K_W/440,o=K_B,
 [sh,ft]=await Promise.all([cartImg(document.querySelector('.shield').src),lado==='f'?cartImg(m.foto):null]),acc='#f2a51a',ouro='#b97800',tx1='#151618',tx2='#5d6166';
