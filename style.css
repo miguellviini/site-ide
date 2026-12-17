@@ -342,13 +342,14 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .vit-sem{display:grid;place-items:center;font-family:'Barlow Condensed',sans-serif;font-size:3.4rem;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pri),#0f1815)}
 .vit-cta{margin-top:16px}.vit-meu{margin-top:12px}.vit-li{padding:8px 0;border-bottom:1px solid var(--line)}.vit-meu .insc{margin-top:10px}
 .ok-msg{color:#1f9d55;font-weight:600}
-/* Carteirinha com o visual da foto principal do site */
-.cart.cart2{position:relative;isolation:isolate;overflow:visible;max-width:440px;aspect-ratio:1.586;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:var(--hd);border:0;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-.cart.cart2::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;background:var(--cart-img,none) center 35%/cover no-repeat}
-.cart.cart2::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(17,19,22,.35) 0%,rgba(17,19,22,.7) 45%,rgba(17,19,22,.94) 100%),linear-gradient(90deg,transparent 0 80%,rgba(200,32,42,.85) 80% 86%,transparent 86%)}
-.cart2 .c2-top{display:flex;align-items:center;gap:10px;padding:12px 14px 0}
-.cart2 .c2-top img{width:38px;height:38px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.cart2 .c2-top b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+/* Carteirinha do atleta: escudo do IDE */
+.cart.cart2{position:relative;isolation:isolate;overflow:hidden;max-width:440px;min-height:0;aspect-ratio:1.586;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:radial-gradient(circle at 30% 35%,#34363a,#141517 75%);border:0;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.cart.cart2::before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 1px,transparent 1px 14px)}
+.cart.cart2::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 0 80%,rgba(200,32,42,.9) 80% 86%,#f2a51a 86% 86.8%,transparent 86.8%)}
+.cart2 .c2-wm{position:absolute;z-index:-1;left:70%;top:50%;width:57%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.13;background:var(--cart-esc) center/contain no-repeat;pointer-events:none}
+.cart2 .c2-top{display:flex;align-items:center;gap:10px;padding:10px 14px 0}
+.cart2 .c2-top img{width:46px;height:46px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.cart2 .c2-top b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;letter-spacing:.02em;text-transform:uppercase;line-height:1}
 .cart2 .c2-top span{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--acc)}
 .cart2 .c2-ano{margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;color:#fff!important;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:2px 10px;letter-spacing:.04em!important}
 .cart2 .c2-body{display:flex;gap:12px;align-items:flex-end;padding:0 14px}
@@ -358,6 +359,6 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .cart2 .c2-cat{display:inline-block;margin:4px 0 2px;background:var(--acc);color:#1b1b1b;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;border-radius:99px;padding:2px 9px}
 .cart2 dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:4px 0 0;font-size:.78rem}
 .cart2 dt{opacity:.7}.cart2 dd{margin:0;font-weight:600}
-.cart2 .c2-foot{border-radius:0 0 16px 16px;display:flex;justify-content:space-between;gap:8px;padding:7px 14px;font-size:.7rem;letter-spacing:.04em;background:rgba(0,0,0,.35);border-top:2px solid var(--acc)}
-@media(max-width:460px){.cart2 .c2-top b{font-size:1rem}.cart2 .ph2{width:72px;height:90px}.cart2 h3{font-size:1.2rem}.cart2 dl{font-size:.74rem}.cart2 .c2-top{padding-top:10px}}
+.cart2 .c2-foot{display:flex;justify-content:space-between;gap:8px;padding:7px 14px;font-size:.7rem;letter-spacing:.04em;background:rgba(0,0,0,.4);border-top:2px solid var(--acc)}
+@media(max-width:460px){.cart.cart2{aspect-ratio:auto;min-height:220px;gap:10px}.cart2 .c2-top b{font-size:1rem}.cart2 .c2-top img{width:40px;height:40px}.cart2 .ph2{width:72px;height:90px}.cart2 h3{font-size:1.2rem}.cart2 dl{font-size:.74rem}}
 .c2-acoes{margin-top:10px}.c2-nota{margin-top:4px}
