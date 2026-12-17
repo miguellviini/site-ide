@@ -174,8 +174,8 @@ const z=String((x&&x.zap)||'').replace(/\D/g,'');
 const txt='Instituto DF e Entorno - acesso do atleta à Área do atleta\nLogin: '+data.login+'\nSenha: '+data.senha+'\nEntre em: '+location.origin+location.pathname+'#login';
 box.innerHTML=`<div class="card"><h3>Acesso do atleta</h3><p>Login: <b>${esc(data.login)}</b><br>Senha: <b>${esc(data.senha)}</b></p><p class="note">Envie agora: a senha não fica salva e não aparece de novo. Se precisar, gere uma nova.</p><div class="row">${z?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/55${z}?text=${encodeURIComponent(txt)}">Enviar por WhatsApp</a>`:''}<button class="btn alt" onclick="navigator.clipboard&&navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(txt)}'))">Copiar</button></div></div>`;return true}
 async function cart(){const m=MAT.find(x=>x.id===sel);if(!m)return;if(m.fotoPath&&!m.foto)m.foto=await sUrl(m.fotoPath);$('#ext').innerHTML=cartH(m)}
-function cartH(m){const bg=window.HEROURL?`--cart-img:url('${esc(window.HEROURL)}')`:'',ano=new Date().getFullYear(),cat=m.cat||'';
-return `<div class="cart cart2" style="${bg}"><div class="c2-top"><img src="${document.querySelector('.shield').src}" alt=""><div><b>Instituto DF e Entorno</b><span>Carteirinha do atleta</span></div><span class="c2-ano">${ano}</span></div><div class="c2-body">${m.foto?`<img class="ph2" src="${m.foto}" alt="Foto de ${esc(m.nome)}">`:'<div class="ph2">Sem foto</div>'}<div class="c2-info"><h3>${esc(m.nome)}</h3>${cat?`<span class="c2-cat">${esc(cat)}</span>`:''}<dl><dt>Nascimento</dt><dd>${fd(m.nasc)}</dd>${m.rg?`<dt>RG</dt><dd>${esc(m.rg)}</dd>`:''}</dl></div></div><div class="c2-foot"><span>${m.proto?'Matrícula '+esc(m.proto):'Atleta do IDE'}</span><span>ideesporte.com</span></div></div>${cartReg(m)}`}
+function cartH(m){const bg=`--cart-esc:url('${esc(document.querySelector('.shield').src)}')`,ano=new Date().getFullYear(),cat=m.cat||'';
+return `<div class="cart cart2" style="${bg}"><span class="c2-wm" aria-hidden="true"></span><div class="c2-top"><img src="${document.querySelector('.shield').src}" alt=""><div><b>Instituto DF e Entorno</b><span>Carteirinha do atleta</span></div><span class="c2-ano">${ano}</span></div><div class="c2-body">${m.foto?`<img class="ph2" src="${m.foto}" alt="Foto de ${esc(m.nome)}">`:'<div class="ph2">Sem foto</div>'}<div class="c2-info"><h3>${esc(m.nome)}</h3>${cat?`<span class="c2-cat">${esc(cat)}</span>`:''}<dl><dt>Nascimento</dt><dd>${fd(m.nasc)}</dd>${m.rg?`<dt>RG</dt><dd>${esc(m.rg)}</dd>`:''}</dl></div></div><div class="c2-foot"><span>${m.proto?'Matrícula '+esc(m.proto):'Atleta do IDE'}</span><span>ideesporte.com</span></div></div>${cartReg(m)}`}
 async function vdocs(){const m=MAT.find(x=>x.id===sel),o=[];
 for(const [n,l,g] of [...DOCS,[DOC_ANTIGO[0],DOC_ANTIGO[1],'Atleta']]){const u=await sUrl(m.docs[n]);if(u)o.push(`<p><b>${l}</b></p><a href="${u}" target="_blank" rel="noopener"><img style="max-width:100%;border-radius:8px" src="${u}" alt="${l}"></a>`)}
 const falta=DOCS.filter(d=>!m.docs[d[0]]).map(d=>d[1]);
@@ -990,16 +990,17 @@ function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);
 function spaced(x,t,X,Y,sp){let cx=X;for(const ch of t){x.fillText(ch,cx,Y);cx+=x.measureText(ch).width+sp}return cx-X}
 function wrap(x,t,maxW,maxL){const ws=t.split(/\s+/),L=[];let l='';for(const w of ws){const n=l?l+' '+w:w;if(x.measureText(n).width>maxW&&l){L.push(l);l=w}else l=n}if(l)L.push(l);if(L.length>maxL){L.length=maxL;let z=L[maxL-1];while(x.measureText(z+'…').width>maxW&&z.length)z=z.slice(0,-1);L[maxL-1]=z+'…'}return L}
 async function cartFontes(){try{await Promise.all(["800 40px 'Barlow Condensed'","600 40px 'Barlow Condensed'","600 40px 'Source Sans 3'","400 40px 'Source Sans 3'"].map(f=>document.fonts.load(f)))}catch(_){}}
-function cartFundo(x,bg,W,H,escuro){x.fillStyle='#232426';x.fillRect(0,0,W,H);if(bg)cover(x,bg,0,0,W,H);
-const g=x.createLinearGradient(0,0,0,H);if(escuro){g.addColorStop(0,'rgba(17,19,22,.86)');g.addColorStop(1,'rgba(17,19,22,.95)')}else{g.addColorStop(0,'rgba(17,19,22,.35)');g.addColorStop(.45,'rgba(17,19,22,.7)');g.addColorStop(1,'rgba(17,19,22,.94)')}x.fillStyle=g;x.fillRect(0,0,W,H);
-x.fillStyle='rgba(200,32,42,.85)';x.fillRect(K_B+K_W*.8,0,K_W*.06,H)}
+function cartFundo(x,sh,W,H,k,lado){const g=x.createRadialGradient(W*.3,H*.35,0,W*.5,H*.5,W*.75);g.addColorStop(0,'#34363a');g.addColorStop(1,'#141517');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.save();x.globalAlpha=.05;x.strokeStyle='#fff';x.lineWidth=1.2*k;for(let i=-H;i<W;i+=14*k){x.beginPath();x.moveTo(i,H);x.lineTo(i+H,0);x.stroke()}x.restore();
+if(sh&&lado==='f'){x.save();x.globalAlpha=.13;x.imageSmoothingQuality='high';const s=250*k;x.drawImage(sh,K_B+K_W*.70-s/2,K_B+K_H*.5-s/2,s,s);x.restore()}
+x.fillStyle='rgba(200,32,42,.9)';x.fillRect(K_B+K_W*.8,0,K_W*.06,H);x.fillStyle='#f2a51a';x.fillRect(K_B+K_W*.86,0,K_W*.008,H)}
 async function cartDesenha(m,lado){await cartFontes();const W=K_W+2*K_B,H=K_H+2*K_B,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=K_W/440,o=K_B,
-[bg,sh,ft]=await Promise.all([cartImg(window.HEROURL),cartImg(document.querySelector('.shield').src),lado==='f'?cartImg(m.foto):null]),acc='#f2a51a',ano=new Date().getFullYear();
-x.textBaseline='alphabetic';cartFundo(x,bg,W,H,lado!=='f');
+[sh,ft]=await Promise.all([cartImg(document.querySelector('.shield').src),lado==='f'?cartImg(m.foto):null]),acc='#f2a51a',ano=new Date().getFullYear();
+x.textBaseline='alphabetic';x.imageSmoothingQuality='high';cartFundo(x,sh,W,H,k,lado);
 if(lado==='f'){
- if(sh)x.drawImage(sh,o+14*k,o+12*k,38*k,38*k);
- x.fillStyle='#fff';x.font=`800 ${18.4*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO DF E ENTORNO',o+62*k,o+30*k);
- x.fillStyle=acc;x.font=`600 ${11.5*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'CARTEIRINHA DO ATLETA',o+62*k,o+46*k,1.4*k);
+ if(sh){x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=8*k;x.drawImage(sh,o+12*k,o+10*k,46*k,46*k);x.restore()}
+ x.fillStyle='#fff';x.font=`800 ${19*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO DF E ENTORNO',o+66*k,o+31*k);
+ x.fillStyle=acc;x.font=`600 ${11.5*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'CARTEIRINHA DO ATLETA',o+66*k,o+47*k,1.4*k);
  x.font=`800 ${16*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;const at=String(ano),aw=x.measureText(at).width+22*k;rr(x,o+K_W-14*k-aw,o+18*k,aw,26*k,13*k);x.fillStyle='rgba(255,255,255,.16)';x.fill();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.2*k;x.stroke();x.fillStyle='#fff';x.fillText(at,o+K_W-14*k-aw+11*k,o+37*k);
  const fh=30*k,fy=o+K_H-fh;x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,fy,W,H-fy);x.fillStyle=acc;x.fillRect(0,fy,W,2*k);
  x.fillStyle='#fff';x.font=`600 ${11*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(m.proto?'Matrícula '+m.proto:'Atleta do IDE',o+14*k,fy+20*k);x.textAlign='right';x.fillText('ideesporte.com',o+K_W-14*k,fy+20*k);x.textAlign='left';
@@ -1011,13 +1012,13 @@ if(lado==='f'){
  const NM=String(m.nome||'').toUpperCase().trim();let L;for(const fs of [26,23,20,17]){x.font=`800 ${fs*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;L=wrap(x,NM,tw,9);if(L.length<=2&&L.every(l=>x.measureText(l).width<=tw))break}if(L.length>2)L=wrap(x,NM,tw,2);
  x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10*k;x.fillStyle='#fff';const lh=parseFloat(x.font.match(/(\d+(\.\d+)?)px/)[1])*1.02;for(let i=L.length-1;i>=0;i--){x.fillText(L[i],tx,y);y-=lh}x.restore();
 }else{
- if(sh){x.save();x.globalAlpha=.10;const s=210*k;x.drawImage(sh,o+K_W*.40-s/2,o+K_H/2-s/2,s,s);x.restore();x.drawImage(sh,o+16*k,o+16*k,46*k,46*k)}
- x.fillStyle='#fff';x.font=`800 ${21*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO DF E ENTORNO',o+72*k,o+38*k);
- x.fillStyle=acc;x.font=`600 ${11*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'TRANSFORMANDO VIDAS PELO ESPORTE',o+72*k,o+55*k,1.2*k);
+ const S=128*k,sx=o+18*k,sy=o+22*k;if(sh){x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18*k;x.drawImage(sh,sx,sy,S,S);x.restore()}
+ const rx=sx+S+16*k;x.fillStyle='#fff';x.font=`800 ${20*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('INSTITUTO',rx,o+42*k);x.fillText('DF E ENTORNO',rx,o+62*k);
+ x.fillStyle=acc;x.font=`600 ${9.6*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,'ESPORTE E CIDADANIA',rx,o+78*k,1.1*k);
  const z=String((typeof PAY!=='undefined'&&PAY.whats)||'').replace(/\D/g,''),zf=z.length>=10?`(${z.slice(0,2)}) ${z.slice(2,-4)}-${z.slice(-4)}`:'';let ig='';try{ig=tv('instagram_ide').replace(/^@/,'')}catch(_){}
- const info=[zf&&['WhatsApp',zf],ig&&['Instagram','@'+ig],['Site','www.ideesporte.com']].filter(Boolean);let y=o+92*k;
- for(const [a,b] of info){x.fillStyle='rgba(255,255,255,.7)';x.font=`600 ${11.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(a,o+16*k,y);x.fillStyle='#fff';x.font=`600 ${13.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(b,o+86*k,y);y+=20*k}
- x.fillStyle='rgba(255,255,255,.85)';x.font=`400 ${10.5*k}px 'Source Sans 3',Arial,sans-serif`;['Carteirinha pessoal e intransferível.','Se encontrar, por favor devolva ao IDE.'].forEach((t,i)=>x.fillText(t,o+16*k,o+K_H-58*k+i*14*k));
+ const info=[zf&&['WhatsApp',zf],ig&&['Instagram','@'+ig],['Site','ideesporte.com']].filter(Boolean);let y=o+100*k;
+ for(const [a,b] of info){x.fillStyle='rgba(255,255,255,.65)';x.font=`600 ${9*k}px 'Source Sans 3',Arial,sans-serif`;spaced(x,a.toUpperCase(),rx,y,.6*k);x.fillStyle='#fff';x.font=`600 ${12.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText(b,rx,y+14*k);y+=30*k}
+ x.fillStyle='rgba(255,255,255,.85)';x.font=`400 ${9.5*k}px 'Source Sans 3',Arial,sans-serif`;['Carteirinha pessoal e intransferível.','Se encontrar, por favor devolva ao IDE.'].forEach((t,i)=>x.fillText(t,o+18*k,o+K_H-56*k+i*13*k));
  x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.2*k;x.beginPath();x.moveTo(o+16*k,o+K_H-18*k);x.lineTo(o+176*k,o+K_H-18*k);x.stroke();x.fillStyle='rgba(255,255,255,.75)';x.font=`600 ${9.5*k}px 'Source Sans 3',Arial,sans-serif`;x.fillText('Direção do Instituto DF e Entorno',o+16*k,o+K_H-6*k);
  x.textAlign='right';x.fillStyle=acc;x.font=`800 ${13*k}px 'Barlow Condensed',Arial Narrow,sans-serif`;x.fillText('VÁLIDA ATÉ 31/12/'+ano,o+K_W*.8-10*k,o+K_H-8*k);x.textAlign='left';
 }
