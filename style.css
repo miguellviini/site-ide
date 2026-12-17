@@ -360,3 +360,4 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .cart2 dt{opacity:.7}.cart2 dd{margin:0;font-weight:600}
 .cart2 .c2-foot{border-radius:0 0 16px 16px;display:flex;justify-content:space-between;gap:8px;padding:7px 14px;font-size:.7rem;letter-spacing:.04em;background:rgba(0,0,0,.35);border-top:2px solid var(--acc)}
 @media(max-width:460px){.cart2 .c2-top b{font-size:1rem}.cart2 .ph2{width:72px;height:90px}.cart2 h3{font-size:1.2rem}.cart2 dl{font-size:.74rem}.cart2 .c2-top{padding-top:10px}}
+.c2-acoes{margin-top:10px}.c2-nota{margin-top:4px}
