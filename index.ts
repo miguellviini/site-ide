@@ -1,6 +1,7 @@
 // Edge Function: aprovar-matricula
 // - acao "aprovar": cria a CONTA PRÓPRIA do atleta (login + senha) e marca a matrícula como Aprovada.
-// - acao "nova_senha": gera nova senha para a conta do atleta que já existe.
+// - acao "nova_senha": troca a senha da conta do atleta que já existe.
+// - "senha" (opcional): senha escolhida no painel; sem ela, gera uma automática.
 // Nunca altera a conta do responsável (matriculas.dono). Admin, secretaria e treinador podem aprovar matrículas.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -44,6 +45,9 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const matriculaId = String(body.matricula_id ?? "");
     const acao = body.acao === "nova_senha" ? "nova_senha" : "aprovar";
+    // senha escolhida no painel (opcional); sem ela, gera uma automática
+    const escolhida = typeof body.senha === "string" ? body.senha.trim() : "";
+    if (escolhida && (escolhida.length < 8 || escolhida.length > 72)) return json({ erro: "A senha precisa ter de 8 a 72 caracteres." }, 400);
     if (acao === "nova_senha" && perfil.papel === "treinador") return json({ erro: "Sem permissão." }, 403);
     if (!UUID.test(matriculaId)) return json({ erro: "Matrícula inválida." }, 400);
 
@@ -59,12 +63,12 @@ Deno.serve(async (req) => {
     if (acao === "nova_senha") {
       if (m.status !== "Aprovada") return json({ erro: "A matrícula não está Aprovada." }, 400);
       if (!m.atleta_user) return json({ erro: "O atleta ainda não tem conta. Use Gerar login e senha." }, 400);
-      senha = senhaAleatoria();
+      senha = escolhida || senhaAleatoria();
       const { error } = await adm.auth.admin.updateUserById(m.atleta_user, { password: senha });
       if (error) return json({ erro: error.message }, 500);
     } else if (!m.atleta_user) {
       // cria uma conta NOVA e separada para o atleta
-      senha = senhaAleatoria();
+      senha = escolhida || senhaAleatoria();
       const p = palavras(m.nome);
       const base = p.length > 1 ? `${p[0]}.${p[p.length - 1]}` : (p[0] ?? "atleta");
       let novoId: string | null = null;
