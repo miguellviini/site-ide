@@ -432,3 +432,6 @@ body.carregando .carrega{opacity:1}.carrega::before{content:"";position:absolute
 .senha-olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer;opacity:.6}
 .senha-olho:hover,.senha-olho.on{opacity:1;background:rgba(127,127,127,.15)}
 input.busca{padding-left:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px 50%;background-size:18px}
+/* Aviso depois de dar baixa: enviar recibo */
+.dlg-rec{border:0;border-radius:16px;padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--card,#fff);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.dlg-rec::backdrop{background:rgba(0,0,0,.55)}.dlg-rec h3{margin:0 0 8px}.dlg-rec .row{flex-wrap:wrap;gap:8px;margin-top:12px}
